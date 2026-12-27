@@ -80,7 +80,7 @@ svg text{font-family:"Helvetica Neue",Inter,Arial,sans-serif}
 <div><h3><span class="n"></span>The turn at the bridge</h3><p>Near the George Washington Bridge they bank right over Washington Heights and the Bronx, then curve back southeast onto final for Runway 13.</p></div>
 <div><h3><span class="n"></span>Only some days</h3><p>LaGuardia runs it when winds favour Runway 13 and the weather is clear. Southbound planes low over New Jersey are usually Newark arrivals instead.</p></div>
 </div>
-<p class="src">The map is schematic, not to survey accuracy. Aircraft positions come from volunteer ADS-B receivers via adsb.lol, with airplanes.live as backup; flight routes are not included in that data, so the page infers the approach from position, heading and altitude.</p>
+<p class="src">The map is schematic, not to survey accuracy. Aircraft positions come from volunteer ADS-B receivers via adsb.lol, with airplanes.live as backup; routes come from callsign databases (adsb.lol, then adsbdb) and show the scheduled route, which is occasionally out of date. The page infers the approach from position, heading and altitude, and leaves out flights whose route ends somewhere other than LaGuardia.</p>
 </div></section>
 
 <script>
@@ -117,13 +117,38 @@ svg.innerHTML=base;
 const G=document.getElementById('planes');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inR=(t,a,b)=>a<=b?t>=a&&t<=b:t>=a||t<=b;
+// routes: callsign -> {o,d,oc} | null (unknown) | 'p' (pending)
+const routes=new Map();
+const rt=cs=>{const r=routes.get(cs);return r&&r!=='p'?r:null};
+async function lookupRoutes(list){
+  const need=list.filter(p=>!routes.has(p.cs)&&!p.id.startsWith('demo'));
+  if(!need.length)return;
+  need.forEach(p=>routes.set(p.cs,'p'));
+  try{
+    const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:need.map(p=>({callsign:p.cs,lat:p.lat,lng:p.lon}))})});
+    if(!r.ok)throw 0;const j=await r.json();
+    for(const x of (Array.isArray(j)?j:[])){
+      const codes=String(x._airport_codes_iata||'').split('-').filter(c=>/^[A-Z0-9]{3}$/.test(c));
+      if(codes.length>=2&&x.plausible!==false&&x.plausible!==0){const a=x._airports||[];routes.set(String(x.callsign).trim(),{o:codes[0],d:codes[codes.length-1],oc:String(a[0]?.location||'')})}
+    }
+  }catch(e){
+    for(const p of need.slice(0,6)){
+      try{const r=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(p.cs));if(!r.ok)throw 0;const f=(await r.json())?.response?.flightroute;
+        if(f?.origin?.iata_code&&f?.destination?.iata_code)routes.set(p.cs,{o:String(f.origin.iata_code),d:String(f.destination.iata_code),oc:String(f.origin.municipality||'')});}catch(e){}
+    }
+  }
+  need.forEach(p=>{if(routes.get(p.cs)==='p')routes.set(p.cs,null)});
+  for(const p of planes.values())p.stage=classify(p);
+}
 function classify(p){
+  const r=rt(p.cs);if(r&&r.d!=='LGA')return'';
   const{lat,lon,alt,trk}=p;
   if(lat>40.69&&lat<40.865&&lon>-74.035&&lon<-73.94&&alt>1200&&alt<4600&&inR(trk,320,45))return'up';
   if(lat>40.835&&lat<40.90&&lon>-73.965&&lon<-73.88&&alt>1000&&alt<3800)return'turn';
   if(lat>40.778&&lat<40.835&&lon>-73.93&&lon<-73.87&&alt<2800&&inR(trk,95,175))return'final';
   return'';
 }
+const routeText=p=>{const r=rt(p.cs);return r?esc((r.oc?r.oc+' ('+r.o+')':r.o)+' → '+r.d)+' · ':routes.get(p.cs)==='p'?'Finding route… · ':''};
 const STAGE={up:'Up the Hudson',turn:'Turning at the GWB',final:'Final, Runway 13'};
 const ft=n=>Math.round(n).toLocaleString();
 const ago=ms=>{const m=Math.round(ms/60000);return m<1?'just now':m===1?'1 min ago':m+' min ago'};
@@ -159,7 +184,7 @@ function render(now){
     if(p.trail.length>1)html+=`<path d="${line(p.trail.concat([[p.lat,p.lon]]))}" fill="none" stroke="${hot?'var(--hot)':'#fff'}" stroke-opacity="${hot?.9:.35}" stroke-width="${hot?3:1.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
     const s=hot?13:9;
     html+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${p.trk})"><path d="M0 ${-s} L${s*.62} ${s*.75} L0 ${s*.35} L${-s*.62} ${s*.75}Z" fill="${hot?'var(--hot)':'#fff'}" stroke="#001a5e" stroke-width="1.2"/></g>`;
-    html+=`<text x="${(x+14).toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="${hot?15:12}" font-weight="${hot?600:400}" fill="#fff" fill-opacity="${hot?1:.75}" stroke="#002a96" stroke-width="4" paint-order="stroke">${esc(p.cs)} · ${ft(p.alt)} ft</text>`;
+    html+=`<text x="${(x+14).toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="${hot?15:12}" font-weight="${hot?600:400}" fill="#fff" fill-opacity="${hot?1:.75}" stroke="#002a96" stroke-width="4" paint-order="stroke">${esc(p.cs)}${hot&&rt(p.cs)?' · from '+esc(rt(p.cs).o):''} · ${ft(p.alt)} ft</text>`;
   }
   G.innerHTML=html;
   const on=lastRiver&&now-lastRiver<8*60000;
@@ -170,7 +195,7 @@ function render(now){
   document.getElementById('nAll').textContent=planes.size;
   document.getElementById('nToday').textContent=seen.size;
   const L=document.getElementById('list');
-  L.innerHTML=ps.length?ps.slice(0,12).map(p=>`<div class="row"><span class="cs">${esc(p.cs)}${p.type?' <span style="font-weight:400;color:var(--mute)">'+esc(p.type)+'</span>':''}</span><span class="tag${p.stage?' rv':''}">${p.stage?STAGE[p.stage]:(p.vs<-300?'Descending':p.vs>300?'Climbing':'Level')}</span><span class="meta">${ft(p.alt)} ft · ${Math.round(p.gs)} kt · heading ${Math.round(p.trk)}°</span></div>`).join(''):'<div class="empty">No airliners below 7,000 feet in the box right now.</div>';
+  L.innerHTML=ps.length?ps.slice(0,12).map(p=>`<div class="row"><span class="cs">${esc(p.cs)}${p.type?' <span style="font-weight:400;color:var(--mute)">'+esc(p.type)+'</span>':''}</span><span class="tag${p.stage?' rv':''}">${p.stage?STAGE[p.stage]:(p.vs<-300?'Descending':p.vs>300?'Climbing':'Level')}</span><span class="meta">${routeText(p)}${ft(p.alt)} ft · ${Math.round(p.gs)} kt · heading ${Math.round(p.trk)}°</span></div>`).join(''):'<div class="empty">No airliners below 7,000 feet in the box right now.</div>';
   const src=document.getElementById('src');src.className='src'+(demo?' demo':'');
   src.textContent=demo?'Demo replay: simulated traffic, shown because this view can’t reach the live feed. Open the page from GitHub Pages or a local file to see real planes.':(lastFetch?`Live ADS-B from ${srcName} · updated ${Math.max(0,Math.round((now-lastFetch)/1000))}s ago`:'');
 }
@@ -184,7 +209,7 @@ async function poll(){
       const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(tm);
       if(!r.ok)throw 0;const j=await r.json();
       if(demo){demo=false;planes.clear()}
-      srcName=n;lastFetch=Date.now();fails=0;ingest(j.ac||j.aircraft||[],lastFetch);render(lastFetch);return;
+      srcName=n;lastFetch=Date.now();fails=0;ingest(j.ac||j.aircraft||[],lastFetch);render(lastFetch);lookupRoutes([...planes.values()]).then(()=>render(Date.now()));return;
     }catch(e){}
   }
   if(++fails>=1&&!lastFetch&&!demo)startDemo();
@@ -194,7 +219,7 @@ const NWK=[[40.92,-74.055],[40.80,-74.06],[40.70,-74.075]];
 function along(pts,f){const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],(pts[i][1]-pts[i-1][1])*.76);seg.push(d);tot+=d}let t=f*tot;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const k=t/seg[i],a=pts[i],b=pts[i+1];const trk=(Math.atan2((b[1]-a[1])*.76,b[0]-a[0])*180/Math.PI+360)%360;return{lat:a[0]+(b[0]-a[0])*k,lon:a[1]+(b[1]-a[1])*k,trk}}t-=seg[i]}const n=pts.length;return{lat:pts[n-1][0],lon:pts[n-1][1],trk:0}}
 const DEMO=[{cs:'DAL1847',type:'A321',off:0},{cs:'JBU1022',type:'A320',off:.34},{cs:'AAL2390',type:'B738',off:.68}];
 let t0=0;
-function startDemo(){demo=true;t0=Date.now();lastFetch=0}
+function startDemo(){[['DAL1847','ATL','Atlanta'],['JBU1022','FLL','Fort Lauderdale'],['AAL2390','CLT','Charlotte']].forEach(([c,o,oc])=>routes.set(c,{o,d:'LGA',oc}));routes.set('UAL517',{o:'ORD',d:'EWR',oc:'Chicago'});demo=true;t0=Date.now();lastFetch=0}
 function demoTick(now){
   const per=210000;planes.clear();
   for(const d of DEMO){
