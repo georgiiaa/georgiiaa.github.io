@@ -80,7 +80,7 @@ svg text{font-family:"Helvetica Neue",Inter,Arial,sans-serif}
 <div><h3><span class="n"></span>The turn at the bridge</h3><p>Near the George Washington Bridge they bank right over Washington Heights and the Bronx, then curve back southeast onto final for Runway 13.</p></div>
 <div><h3><span class="n"></span>Only some days</h3><p>LaGuardia runs it when winds favour Runway 13 and the weather is clear. Southbound planes low over New Jersey are usually Newark arrivals instead.</p></div>
 </div>
-<p class="src">The map is schematic, not to survey accuracy. Aircraft positions come from volunteer ADS-B receivers via adsb.lol, with airplanes.live as backup; routes come from callsign databases (adsb.lol, then adsbdb) and show the scheduled route, which is occasionally out of date. The page infers the approach from position, heading and altitude, and leaves out flights whose route ends somewhere other than LaGuardia.</p>
+<p class="src">The map is schematic, not to survey accuracy. Aircraft positions come from volunteer ADS-B receivers via adsb.lol, with adsb.fi as backup, passed through a small relay; routes come from the adsbdb callsign database and show the scheduled route, which is occasionally out of date. The page infers the approach from position, heading and altitude, and leaves out flights whose route ends somewhere other than LaGuardia.</p>
 </div></section>
 
 <script>
@@ -124,19 +124,11 @@ async function lookupRoutes(list){
   const need=list.filter(p=>!routes.has(p.cs)&&!p.id.startsWith('demo'));
   if(!need.length)return;
   need.forEach(p=>routes.set(p.cs,'p'));
-  try{
-    const r=await fetch('https://api.adsb.lol/api/0/routeset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({planes:need.map(p=>({callsign:p.cs,lat:p.lat,lng:p.lon}))})});
-    if(!r.ok)throw 0;const j=await r.json();
-    for(const x of (Array.isArray(j)?j:[])){
-      const codes=String(x._airport_codes_iata||'').split('-').filter(c=>/^[A-Z0-9]{3}$/.test(c));
-      if(codes.length>=2&&x.plausible!==false&&x.plausible!==0){const a=x._airports||[];routes.set(String(x.callsign).trim(),{o:codes[0],d:codes[codes.length-1],oc:String(a[0]?.location||'')})}
-    }
-  }catch(e){
-    for(const p of need.slice(0,6)){
-      try{const r=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(p.cs));if(!r.ok)throw 0;const f=(await r.json())?.response?.flightroute;
-        if(f?.origin?.iata_code&&f?.destination?.iata_code)routes.set(p.cs,{o:String(f.origin.iata_code),d:String(f.destination.iata_code),oc:String(f.origin.municipality||'')});}catch(e){}
-    }
+  for(const p of need.slice(0,6)){
+    try{const r=await fetch('https://api.adsbdb.com/v0/callsign/'+encodeURIComponent(p.cs));if(!r.ok)throw 0;const f=(await r.json())?.response?.flightroute;
+      if(f?.origin?.iata_code&&f?.destination?.iata_code)routes.set(p.cs,{o:String(f.origin.iata_code),d:String(f.destination.iata_code),oc:String(f.origin.municipality||'')});}catch(e){}
   }
+  need.slice(6).forEach(p=>routes.delete(p.cs));
   need.forEach(p=>{if(routes.get(p.cs)==='p')routes.set(p.cs,null)});
   for(const p of planes.values())p.stage=classify(p);
 }
@@ -197,10 +189,11 @@ function render(now){
   const L=document.getElementById('list');
   L.innerHTML=ps.length?ps.slice(0,12).map(p=>`<div class="row"><span class="cs">${esc(p.cs)}${p.type?' <span style="font-weight:400;color:var(--mute)">'+esc(p.type)+'</span>':''}</span><span class="tag${p.stage?' rv':''}">${p.stage?STAGE[p.stage]:(p.vs<-300?'Descending':p.vs>300?'Climbing':'Level')}</span><span class="meta">${routeText(p)}${ft(p.alt)} ft · ${Math.round(p.gs)} kt · heading ${Math.round(p.trk)}°</span></div>`).join(''):'<div class="empty">No airliners below 7,000 feet in the box right now.</div>';
   const src=document.getElementById('src');src.className='src'+(demo?' demo':'');
-  src.textContent=demo?'Demo replay: simulated traffic, shown because this view can’t reach the live feed. Open the page from GitHub Pages or a local file to see real planes.':(lastFetch?`Live ADS-B from ${srcName} · updated ${Math.max(0,Math.round((now-lastFetch)/1000))}s ago`:'');
+  src.textContent=demo?'Demo replay: simulated traffic, shown because this view can’t reach the live feed. Real planes appear on the live site at georgiiaa.github.io/river-visual.':(lastFetch?`Live ADS-B from ${srcName} · updated ${Math.max(0,Math.round((now-lastFetch)/1000))}s ago`:'');
 }
 // live feed
-const URLS=[['adsb.lol','https://api.adsb.lol/v2/point/40.80/-73.95/15'],['airplanes.live','https://api.airplanes.live/v2/point/40.80/-73.95/15']];
+const RELAY=/\.vercel\.app$/.test(location.hostname)?'/api/planes':'https://river-visual-relay.vercel.app/api/planes';
+const URLS=[['adsb.lol',RELAY]];
 let fails=0;
 async function poll(){
   for(const[n,u]of URLS){
@@ -209,7 +202,7 @@ async function poll(){
       const r=await fetch(u,{signal:ctl.signal,cache:'no-store'});clearTimeout(tm);
       if(!r.ok)throw 0;const j=await r.json();
       if(demo){demo=false;planes.clear()}
-      srcName=n;lastFetch=Date.now();fails=0;ingest(j.ac||j.aircraft||[],lastFetch);render(lastFetch);lookupRoutes([...planes.values()]).then(()=>render(Date.now()));return;
+      srcName=j._src||n;lastFetch=Date.now();fails=0;ingest(j.ac||j.aircraft||[],lastFetch);render(lastFetch);lookupRoutes([...planes.values()]).then(()=>render(Date.now()));return;
     }catch(e){}
   }
   if(++fails>=1&&!lastFetch&&!demo)startDemo();
