@@ -5,7 +5,7 @@ let sq=20,ws,tr=[],K=null,P=null; // ws wake numbers, tr trace by age, K vortex 
 const lead=()=>W.LEADERS[S.lead],foll=()=>W.FOLLOWERS[S.foll];
 
 /* scene */
-const cv=$('gl'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.outputColorSpace=T.SRGBColorSpace;
+const cv=$('gl');let R,flat=false;try{R=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){flat=true;R={domElement:cv,setPixelRatio(){},setSize(){},render(){}}}R.outputColorSpace=T.SRGBColorSpace;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,1,9000);sc.fog=new T.Fog(0x2f62dc,900,4200);
 sc.add(new T.HemisphereLight(0xffffff,0x3a62d8,2.1));const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-300,700,400);sc.add(sun);
 {const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);[[0,'#001a6b'],[.42,'#002fa7'],[.56,'#3f74ee'],[.62,'#0a3cbe'],[1,'#001f73']].forEach(a=>g.addColorStop(...a));x.fillStyle=g;x.fillRect(0,0,4,256);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
@@ -156,7 +156,7 @@ function sync(changed){const a=S.mode=='air';sq=a?20:6;
   $('airc').hidden=!a;$('appc').hidden=a;$('ktl').hidden=!a;$('pad').hidden=a||!(P&&P.run);$('stage').classList.toggle('fly',!$('pad').hidden);airG.visible=a;appG.visible=!a;$('sq').textContent=sq;
   $('t-air').setAttribute('aria-selected',a);$('t-app').setAttribute('aria-selected',!a);
   if(!a){$('start').textContent=P.run?'Start again':P.done?'Try again':'Start the approach';const m=minSep();$('rule').textContent=m?`The FAA minimum for this pair is ${m} miles.${S.sep<m?' You are too close.':''}`:'The FAA sets no extra wake gap for this pair.'}
-  $('say').textContent=a?'Every plane leaves two spinning tubes of air behind it.':'The jet has landed. The air it stirred up is still there.';
+  $('say').textContent=flat?'This browser could not start 3D graphics. The numbers and everything below still work.':a?'Every plane leaves two spinning tubes of air behind it.':'The jet has landed. The air it stirred up is still there.';
   const e=at(S.dist*W.NM/ws.V),w=w=>Math.round(w/W.FT*60/10)*10;$('facts').innerHTML=[['Strength at the start',Math.round(ws.G0)+' m²/s'],['Sinks at first by',w(ws.w0)+' ft a minute'],...(a?[['Age where you are',Math.round(S.dist*W.NM/ws.V)+' seconds'],['Has sunk by',ft(-e.z/W.FT)+' ft'],['Strength left',Math.round(e.g*100)+'%']]:[['Age when you arrive',Math.round(S.sep*W.NM/kf())+' seconds']])].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
 function go(m){S.mode=m;lastV='';hist=-9;if(m=='app')P=null;sync(true);view(m=='app'?'side':'you');snap=true}
 $('t-air').onclick=()=>go('air');$('t-app').onclick=()=>go('app');$('start').onclick=()=>{const was=P.run;start();if(!was)view('you')};
