@@ -24,13 +24,15 @@ const G={
  t1000:{name:'Trent 1000',n:20,d:112,back:'saw',tell:'20 bare metal blades.'},
  t700:{name:'Trent 700',n:26,d:97.4,back:'one',tell:'26 wide blades and one long pod with a single exit.'},
  pw100:{name:'PW4000 (100 inch)',n:34,d:100,back:'two',tell:'34 slim blades and a short pod.'},
+ cf6e:{name:'CF6-80E1',n:null,d:96,back:'two',tell:'The rarest A330 engine. Slim blades and a short pod, much like the Pratt & Whitney.'},
+ br715:{name:'BR715',n:null,d:58,back:'one',tell:'Mounted by the tail. Nothing else is fitted to a 717.'},
  t7000:{name:'Trent 7000',n:null,d:112,back:'two',tell:'A close relative of the 787’s Trent 1000. It is the only engine fitted to the A330neo.'},
  xwb:{name:'Trent XWB',n:22,d:118,back:'two',go:'trent',tell:'22 wide metal blades. It is the only engine fitted to the A350.'}
 };
 const P=[
  ['737-700, -800, -900',['cfm7'],'Always a CFM56-7B. This is the 24-blade engine you already know.'],
  ['737 MAX',['leapb'],'Always a LEAP-1B. Check for the saw-teeth to be sure it is a MAX.'],
- ['A319, A320, A321',['cfm5','v25'],'Count blades: 36 means CFM56, 22 means V2500. Or read the full type code. In A320-214, the first digit after the dash is the engine: 1 is CFM56, 3 is V2500.'],
+ ['A319, A320, A321',['cfm5','v25'],'Count blades: 36 means CFM56, 22 means V2500. Or read the full type code. In A320-214, the middle digit after the dash is the engine: 1 is CFM56, 3 is V2500.'],
  ['A320neo, A321neo',['leapa','gtf'],'Look at blade colour first: dark carbon means LEAP, bare metal means Pratt & Whitney. Then count: 18 or 20. In the type code, A320-251N is a LEAP and A320-271N is a Pratt & Whitney.'],
  ['A220',['g15'],'Always a PW1500G.'],
  ['E170, E175',['cf8'],'Always a CF34-8E.'],
@@ -40,9 +42,10 @@ const P=[
  ['767',['cf6','pw94'],'The hardest pair here: both have 38 blades and nearly the same fan. Don’t trust your eye. Look up the registration.'],
  ['777',['ge90','t800','pw112'],'A 777-300ER is always a GE90. On an older 777-200, count: 26 means Rolls-Royce. If you get 22, dark blades mean GE90 and bare metal means Pratt & Whitney.'],
  ['787',['genx','t1000'],'Both have saw-teeth, so count: 18 dark blades means GEnx, 20 metal blades means Trent 1000.'],
- ['A330',['t700','pw100'],'26 wide blades and a long pod means Trent 700. 34 slim blades means Pratt & Whitney. Some have a third option, the CF6-80E1, which also has a short pod, so confirm that one by registration.'],
+ ['A330',['t700','pw100','cf6e'],'26 wide blades and a long pod means Trent 700. A short pod means Pratt & Whitney or, more rarely, GE. The type code settles it: in A330-323 the middle digit is 2 for Pratt & Whitney, 4 for Rolls-Royce and 0 for GE.'],
  ['A330neo',['t7000'],'Always a Trent 7000.'],
- ['A350',['xwb'],'Always a Trent XWB. The -900 has the one in the 3D view above.']
+ ['A350',['xwb'],'Always a Trent XWB. The -900 has the one in the 3D view above.'],
+ ['717',['br715'],'Always a BR715.']
 ];
 
 // Front view with the true number of blades; scale is relative to the largest fan shown
@@ -90,5 +93,5 @@ $('qopts').onclick=e=>{const b=e.target.closest('button');if(!b||q.done)return;q
   $('qopts').querySelectorAll('button').forEach(x=>{x.disabled=true;if(x.dataset.o==q.k)x.className='yes';else if(x==b)x.className='no'});
   $('qpic').innerHTML=front(g,1,true)+side(g);$('qsay').textContent=`${ok?'Yes.':`It is the ${g.name}.`} ${g.tell}`;$('qscore').textContent=`${right} of ${asked} right`;$('qnext').hidden=false;$('qnext').focus({preventScroll:true})};
 $('qnext').onclick=ask;
-show(0);ask();window.SPOT={G,P,show,ask,get q(){return q}};
+show(0);ask();window.SPOT={G,P,front,side,show,ask,get q(){return q}};
 }

@@ -80,6 +80,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 </section>
 
 <style>
+.ff{margin-top:24px}.ff label{display:block;font-size:18px;margin-bottom:8px}.ff div{display:flex;flex-wrap:wrap;gap:10px}.ff .note{margin-top:10px}
+#fq{font:400 24px/1 Georgia,serif;text-transform:uppercase;width:min(100%,260px);height:54px;padding:0 14px;border:2px solid var(--key);border-radius:3px;background:var(--bg);color:var(--ink)}#fq::placeholder{color:var(--soft);opacity:.6}
+#fgo{height:54px;padding:0 22px;border-radius:3px;background:var(--gold);color:#0b0f1c;font-weight:500}#fgo:hover{background:#ffcf5e}#fgo:disabled{opacity:.6}
+#fres:not(:empty){margin-top:28px;border-top:3px solid var(--key);padding-top:24px}#fres h3{font-size:clamp(24px,3vw,32px);margin-bottom:10px;max-width:24em}#fres p+p{margin-top:8px}#fres .k{color:var(--soft)}
+.fr{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px 44px;align-items:start}.fr>div:only-child{grid-column:1/-1}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 36px;margin:18px 0}
+.cols dl{display:grid;grid-template-columns:auto 1fr;margin:0;align-content:start;font-size:15px}.cols dt,.cols dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}.cols dt{color:var(--soft);padding-right:14px}.cols dd{text-align:right;font-variant-numeric:tabular-nums}.cols .hd{grid-column:1/-1;border:0;color:var(--ink);font:20px Georgia,serif}
+.or{margin-top:48px}@media(max-width:700px){.fr{grid-template-columns:minmax(0,1fr)}.fr .pic{max-width:300px}}
 .spot p.lead{margin:14px 0 26px;font-size:18px}
 .planes{display:flex;flex-wrap:wrap;gap:8px}.planes button{padding:0 14px;border:1px solid var(--line);border-radius:3px;font-size:15px}.planes button:hover{border-color:var(--key)}.planes [aria-pressed=true]{background:#002fa7;border-color:#002fa7;color:#fff}
 #verdict{font:23px/1.4 Georgia,serif;margin:30px 0 24px;max-width:60ch;min-height:2.8em}
@@ -99,6 +106,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 </style>
 <section class="band spot" id="spot"><div class="in">
   <h2>Which engine is on my plane?</h2>
+  <form class="ff" id="ff"><label for="fq">Your flight number</label><div><input id="fq" name="flight" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="UA78"><button id="fgo">Find my engine</button></div><p class="note">Works while the plane is broadcasting, usually from just before pushback until it parks. A registration such as N646JB works at any time.</p></form>
+  <div id="fres" aria-live="polite"></div>
+  <h3 class="or">Or choose the aircraft</h3>
   <p class="lead">Start with the aircraft, because it rules out almost everything. It is on your booking and on the safety card. Many types only ever have one engine.</p>
   <div class="planes" id="planes" role="group" aria-label="Aircraft type"></div>
   <p id="verdict" aria-live="polite"></p>
@@ -162,6 +172,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
   <div><h2>What is true and what is drawn</h2><p>Fan diameters, stage counts, fan blade counts on the three airliner engines from the CFM56 on, bypass ratios, shaft speeds and the gear ratio come from the published sources listed here. The model uses them directly.</p>
   <p>The curves of the air passages, the blade counts inside the core and the accessory layouts are drawn to look right, not measured. The order of dismantling follows how modules nest, simplified from real shop practice. Nothing here is for maintenance use.</p>
   <p>The spotting drawings use the real number of blades, with simplified blade shapes and pods. I found no solid source for the counts on the CF34, PW1500G, Trent 7000 and CF6-80E1, so the guide leaves them out. It covers common airliners, not every variant.</p>
+  <p>The flight lookup reads live transponder signals collected by volunteers, so it can miss a flight. Routes are the usual ones and can be out of date. Aircraft figures are for the heaviest version of each type; older planes carry less and fly less far.</p>
   <p>Not found in a public source, so estimated: the F100’s shaft speeds and the PW1100G’s overall pressure ratio. Rotors turn 200 times slower than life so you can see them, with the ratio between shafts kept.</p></div>
   <div><h2>Sources</h2><ul>
   <li><a href="https://www.easa.europa.eu/en/downloads/7795/en">EASA type certificate E.004, CFM56-7B</a></li>
@@ -179,9 +190,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
   <li><a href="https://en.wikipedia.org/wiki/Pratt_%26_Whitney_PW4000">Wikipedia, PW4000</a>, <a href="https://en.wikipedia.org/wiki/Pratt_%26_Whitney_PW2000">PW2000</a>, <a href="https://en.wikipedia.org/wiki/General_Electric_GE90">GE90 and CF6</a>, <a href="https://en.wikipedia.org/wiki/General_Electric_GEnx">GEnx</a></li>
   <li><a href="https://aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs1/Maintenance/2013/ISSUE89_MTCE.pdf">Aircraft Commerce, RB211-535</a></li>
   <li><a href="https://flyawaysimulation.com/ask/answers/airbus-a320-engine-types-differences/">Fly Away Simulation, A320 type codes</a></li>
-  <li><a href="https://www.flightradar24.com/blog/airbus-boeing-visual-differences/">Flightradar24, which aircraft have chevrons</a></li></ul></div>
+  <li><a href="https://www.flightradar24.com/blog/airbus-boeing-visual-differences/">Flightradar24, which aircraft have chevrons</a></li>
+  <li>Flight lookup: <a href="https://www.adsb.lol/">adsb.lol</a>, <a href="https://www.adsbdb.com/">adsbdb</a> and the <a href="https://registry.faa.gov/aircraftinquiry/">FAA registry</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Competition_between_Airbus_and_Boeing">Wikipedia, aircraft sizes and ranges</a>, and its page for each type</li></ul></div>
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="engines.js"></script><script src="build.js"></script><script src="app.js"></script><script src="spot.js"></script>
+<script src="engines.js"></script><script src="build.js"></script><script src="app.js"></script><script src="spot.js"></script><script src="flight.js"></script>
 </body></html>

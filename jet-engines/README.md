@@ -9,6 +9,7 @@ No build step and no model files. Every part is generated in code from published
 - `build.js`: turns that data into geometry (revolved casings, twisted blades, meshing gears) and works out the removal order
 - `app.js`: camera, airflow, take-apart logic, cross-section chart, comparison
 - `spot.js`: the field guide and quiz for naming the engine on an airliner
+- `flight.js`: flight number lookup; it needs the relay in `/api/flight.js`, which runs on Vercel
 - `index.html`: page and styles
 
 To run it, serve the folder (`python3 -m http.server`) and open it, or put it on GitHub Pages as it is.
