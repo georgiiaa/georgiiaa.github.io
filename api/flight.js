@@ -10,7 +10,7 @@ const ICAO = { AA:'AAL', DL:'DAL', UA:'UAL', WN:'SWA', B6:'JBU', AS:'ASA', NK:'N
 // Regional airlines that fly under a bigger airline's number but use their own callsign
 const REGIONAL = { AAL:['ENY','JIA','PDT','RPA','SKW'], DAL:['EDV','RPA','SKW'], UAL:['RPA','SKW','GJS','UCA','ASH'], ASA:['QXE','SKW'], ACA:['JZA'] };
 
-const get = async (url, ms = 4500) => fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
+const get = async (url) => fetch(url, { headers: UA, signal: AbortSignal.timeout(4500) });
 const json = async url => { try { const r = await get(url); return r.ok ? await r.json() : null; } catch (e) { return null; } };
 const pick = d => (d && (d.ac || d.aircraft) || []).find(a => a.r || a.t);
 
@@ -20,23 +20,6 @@ async function live(kind, id) {
   const b = await json(`https://opendata.adsb.fi/api/v2/${kind}/${id}`);
   return { up: !!b, ac: pick(b) };
 }
-// The public FAA record names the engine model. Only the engine, model and year are read from it.
-async function faa(reg) {
-  if (!/^N[1-9]\d{0,4}[A-HJ-NP-Z]{0,2}$/.test(reg)) return null;
-  try {
-    const r = await get(`https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=${reg}`, 6000);
-    if (!r.ok) return { status: r.status };
-    const t = await r.text();
-    return parseFaa(t) || { status: 'unread ' + t.length };
-  } catch (e) { return { status: e.name }; }
-}
-function parseFaa(html) {
-  const t = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-  const m = (re) => { const x = t.match(re); return x && x[1].trim().length < 40 ? x[1].trim() : null; };
-  const o = { engineMaker: m(/Engine Manufacturer (.+?) Classification/), engine: m(/Engine Model (.+?) Category/), model: m(/ Model (.+?) Expiration Date/), year: m(/MFR Year (\d{4})/) };
-  return o.engine || o.model ? o : null;
-}
-
 async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json');
@@ -63,15 +46,13 @@ async function handler(req, res) {
   }
   const ac = found.ac; if (ac && ac.r) reg = ac.r;
   if (reg && !/^[A-Z0-9-]{3,9}$/.test(reg)) reg = null;
-  const [route, plane, reg_] = await Promise.all([
+  const [route, plane] = await Promise.all([
     callsign ? json(`https://api.adsbdb.com/v0/callsign/${by || callsign}`) : null,
-    reg ? json(`https://api.adsbdb.com/v0/aircraft/${reg}`) : null,
-    reg ? faa(reg) : null]);
+    reg ? json(`https://api.adsbdb.com/v0/aircraft/${reg}`) : null]);
   const p = plane && plane.response && plane.response.aircraft, f = route && route.response && route.response.flightroute;
   const port = a => a && { code: a.iata_code, city: a.municipality };
   send(200, { flight, callsign: by || callsign, regional: !!by, feed: found.up, live: ac ? { ground: ac.alt_baro === 'ground', alt: typeof ac.alt_baro === 'number' ? ac.alt_baro : null, speed: ac.gs ?? null } : null,
-    reg, type: (ac && ac.t) || (p && p.icao_type) || null, model: (p && p.type) || null, maker: (p && p.manufacturer) || null, owner: (p && p.registered_owner) || null, faa: reg_,
+    reg, type: (ac && ac.t) || (p && p.icao_type) || null, model: (p && p.type) || null, maker: (p && p.manufacturer) || null, owner: (p && p.registered_owner) || null,
     airline: (f && f.airline && f.airline.name) || null, from: port(f && f.origin), to: port(f && f.destination) }, found.up ? 60 : 0);
 }
 module.exports = handler;
-module.exports.parseFaa = parseFaa;

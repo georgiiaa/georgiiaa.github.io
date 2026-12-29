@@ -23,16 +23,12 @@ const T={
 T.E175=T.E75S;
 const group=k=>SPOT.P.findIndex(p=>p[0].split(', ')[0]==k||p[0].split(',')[0].startsWith(k+'-')&&k=='737');
 
-// Which engine: the only one offered, then the FAA record, then the middle digit of an Airbus code
+// Which engine: the only one offered, or the middle digit of an Airbus code. Otherwise list the options
 function engine(d){
   const t=T[d.type],list=t?SPOT.P[group(t[1])][1]:[];
-  if(list.length==1)return{k:list[0],why:d.faa?.engine?'faa':'only'};
-  if(/^B77[LW]$/.test(d.type))return{k:'ge90',why:d.faa?.engine?'faa':'only'};
-  const e=(d.faa?.engine||'').toUpperCase(),m=[[/^CFM56-?5/,'cfm5'],[/^V25/,'v25'],[/LEAP-?1A/,'leapa'],[/^PW11/,'gtf'],[/535/,'rb'],[/^PW2/,'pw2'],[/^CF6-?80C/,'cf6'],[/^CF6-?80E/,'cf6e'],[/^GE90/,'ge90'],[/^GENX/,'genx'],[/TRENT ?-?8/,'t800'],[/TRENT ?-?10/,'t1000'],[/TRENT ?-?7/,'t700']].find(x=>x[0].test(e));
-  let k=m?.[1];if(!k&&/^PW4/.test(e))k=list.find(x=>/^pw/.test(x));
-  if(k&&list.includes(k))return{k,why:'faa'};
-  const c=[d.faa?.model,d.model].map(x=>String(x||'').match(/A?3\d\d[ -](\d)(\d)\d/)).find(Boolean),dig=c&&c[2];
-  k=t&&dig&&(t[1]=='A319'?{1:'cfm5',3:'v25'}:t[1]=='A320neo'?{5:'leapa',7:'gtf'}:t[1]=='A330'?{0:'cf6e',2:'pw100',4:'t700'}:{})[dig];
+  if(list.length==1)return{k:list[0],why:'only'};
+  if(/^B77[LW]$/.test(d.type))return{k:'ge90',why:'only'};
+  const c=String(d.model||'').match(/A?3\d\d[ -](\d)(\d)\d/),dig=c&&c[2],k=t&&dig&&(t[1]=='A319'?{1:'cfm5',3:'v25'}:t[1]=='A320neo'?{5:'leapa',7:'gtf'}:t[1]=='A330'?{0:'cf6e',2:'pw100',4:'t700'}:{})[dig];
   return k&&list.includes(k)?{k,why:'code',code:c[0]}:{list};
 }
 const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
@@ -44,15 +40,15 @@ function render(d){
     if(!d.feed)return note('The live feed did not answer','Give it a minute and try again, or choose your aircraft type below.');
     if(d.reg)return note(`No record of ${esc(d.reg)}`,'Check the registration, including any dash, or choose your aircraft type below.');
     return note(`${esc(id)} is not showing up right now`,`${route?`Its usual route is ${route}. `:''}A plane only shows up while its transponder is on, usually from shortly before pushback until it parks. Try again at the gate. To check sooner: ${track}, find the aircraft type or the registration, then choose the type below or enter the registration here.`)}
-  const t=T[d.type],e=engine(d),g=e.k&&G[e.k],faa=d.faa?.engine,name=t?t[0]:[d.maker,d.model].filter(Boolean).join(' ')||'type '+d.type;
+  const t=T[d.type],e=engine(d),g=e.k&&G[e.k],name=t?t[0]:[d.maker,d.model].filter(Boolean).join(' ')||'type '+d.type;
   if(t)SPOT.show(group(t[1]));
-  const names=e.list?.map(k=>G[k].name)||[],eng=g?g.name:names.length?names.slice(0,-1).join(', ')+' or '+names.at(-1):faa||'';
-  const src=e.why=='faa'||!g&&faa?`The FAA registry lists the engine as ${esc([d.faa.engineMaker,faa].filter(Boolean).join(' '))}.`:e.why=='only'?'This aircraft type only comes with this engine.':e.why=='code'?`Read from the type code ${esc(e.code)}: the middle digit is the engine maker.`:names.length?'The records do not say which engine this one has. Compare the options below and count the blades.':'This type is not in the spotting guide yet.';
+  const names=e.list?.map(k=>G[k].name)||[],eng=g?g.name:names.length?names.slice(0,-1).join(', ')+' or '+names.at(-1):'';
+  const src=e.why=='only'?'This aircraft type only comes with this engine.':e.why=='code'?`Read from the type code ${esc(e.code)}: the middle digit is the engine maker.`:names.length?'The live data does not say which engine this one has. '+(/^N\d/.test(d.reg)?`<a href="https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=${esc(d.reg)}" target="_blank" rel="noopener">Open its FAA record</a> and look for Engine Model, or compare`:'Compare')+' the options below and count the blades.':'This type is not in the spotting guide yet.';
   const now=d.live?(d.live.ground?'On the ground now':`In the air now${d.live.alt?` at ${num(d.live.alt)} feet`:''}`):d.flight?'':'Not broadcasting right now';
   out.innerHTML=`<div class="fr">${g?`<div class="pic">${SPOT.front(g)}${SPOT.side(g)}</div>`:''}<div><h3>${esc(id)} is ${/^[AE]/.test(name)?'an':'a'} ${esc(name)}${eng?`, with ${esc(eng)} engines`:''}</h3>
     <p>${[route&&'Usual route: '+route,now].filter(Boolean).join('. ')}${route||now?'.':''}</p>${d.regional?`<p class="k">Flown by a regional airline under the callsign ${cs}. Different brands can share these numbers, so check that the route is yours.</p>`:''}<p class="k">${src}</p>
-    <div class="cols"><dl><dt class="hd">Aircraft</dt>${row('Registration',d.reg)}${row('Built',d.faa?.year)}${t?row('Length',`${t[2]} m (${num(t[2]*3.2808)} ft)`)+row('Wingspan',`${t[3]} m (${num(t[3]*3.2808)} ft)`)+row('Heaviest take-off',`${num(t[4])} t (${(Math.round(t[4]*2.20462)*1000).toLocaleString('en-US')} lb)`)+row('Range',`${num(t[5])} nautical miles`)+row('Typical seats',t[6]):''}</dl>
-    <dl><dt class="hd">Engine</dt>${row('Model',faa||g?.name)}${g?row('Fan diameter',`${(g.d*.0254).toFixed(2)} m (${g.d} in)`)+row('Fan blades',g.n||'Not confirmed'):''}${t?row('Thrust, each',t[7]&&t[7]+' lbf'):''}</dl></div>
+    <div class="cols"><dl><dt class="hd">Aircraft</dt>${row('Registration',d.reg)}${t?row('Length',`${t[2]} m (${num(t[2]*3.2808)} ft)`)+row('Wingspan',`${t[3]} m (${num(t[3]*3.2808)} ft)`)+row('Heaviest take-off',`${num(t[4])} t (${(Math.round(t[4]*2.20462)*1000).toLocaleString('en-US')} lb)`)+row('Range',`${num(t[5])} nautical miles`)+row('Typical seats',t[6]):''}</dl>
+    ${g||t?.[7]?`<dl><dt class="hd">Engine</dt>${row('Model',g?.name)}${g?row('Fan diameter',`${(g.d*.0254).toFixed(2)} m (${g.d} in)`)+row('Fan blades',g.n||'Not confirmed'):''}${t?row('Thrust, each',t[7]&&t[7]+' lbf'):''}</dl>`:''}</div>
     ${g?`<p>${g.tell}</p>`:''}${g?.go?`<div class="act"><button data-go="${g.go}">Take this engine apart in 3D</button></div>`:''}</div></div>`;
 }
 $('ff').onsubmit=async ev=>{ev.preventDefault();const q=$('fq').value.trim();if(!q)return $('fq').focus();
