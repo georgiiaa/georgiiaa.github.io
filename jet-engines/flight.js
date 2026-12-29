@@ -40,7 +40,8 @@ function render(d){
     if(!d.feed)return note('The live feed did not answer','Give it a minute and try again, or choose your aircraft type below.');
     if(d.reg)return note(`No record of ${esc(d.reg)}`,'Check the registration, including any dash, or choose your aircraft type below.');
     return note(`${esc(id)} is not showing up right now`,`${route?`Its usual route is ${route}. `:''}A plane only shows up while its transponder is on, usually from shortly before pushback until it parks. Try again at the gate. To check sooner: ${track}, find the aircraft type or the registration, then choose the type below or enter the registration here.`)}
-  const t=T[d.type],e=engine(d),g=e.k&&G[e.k],name=t?t[0]:[d.maker,d.model].filter(Boolean).join(' ')||'type '+d.type;
+  const t=T[d.type],e=engine(d),old=e.k=='cfm5'&&/^A?(320[ -](111|21[12])|319[ -]11[34])/.test(e.code||''), // early A320s have the 5A, with the same fan size and 36 blades
+    g=e.k&&(old?{...G.cfm5,name:'CFM56-5A'}:G[e.k]),name=t?t[0]:[d.maker,d.model].filter(Boolean).join(' ')||'type '+d.type;
   if(t)SPOT.show(group(t[1]));
   const names=e.list?.map(k=>G[k].name)||[],eng=g?g.name:names.length?names.slice(0,-1).join(', ')+' or '+names.at(-1):'';
   const src=e.why=='only'?'This aircraft type only comes with this engine.':e.why=='code'?`Read from the type code ${esc(e.code)}: the middle digit is the engine maker.`:names.length?'The live data does not say which engine this one has. '+(/^N\d/.test(d.reg)?`<a href="https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=${esc(d.reg)}" target="_blank" rel="noopener">Open its FAA record</a> and look for Engine Model, or compare`:'Compare')+' the options below and count the blades.':'This type is not in the spotting guide yet.';
