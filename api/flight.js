@@ -25,9 +25,10 @@ async function faa(reg) {
   if (!/^N[1-9]\d{0,4}[A-HJ-NP-Z]{0,2}$/.test(reg)) return null;
   try {
     const r = await get(`https://registry.faa.gov/aircraftinquiry/Search/NNumberResult?nNumberTxt=${reg}`, 6000);
-    if (!r.ok) return null;
-    return parseFaa(await r.text());
-  } catch (e) { return null; }
+    if (!r.ok) return { status: r.status };
+    const t = await r.text();
+    return parseFaa(t) || { status: 'unread ' + t.length };
+  } catch (e) { return { status: e.name }; }
 }
 function parseFaa(html) {
   const t = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
