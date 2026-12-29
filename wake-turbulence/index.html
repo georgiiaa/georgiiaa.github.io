@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wake turbulence</title>
+<meta name="claude:search" content="Interactive 3D wake turbulence explorer. A white airliner trails two spinning tubes of air, one gold and one rose, across an ultramarine sky. Fly a second plane into them, see how hard the air tries to roll it, then try to land behind a bigger jet without hitting its wake. Also explains wake vortices, wingtip vortices, separation distances and crosswind for passengers and pilots.">
+<meta name="description" content="An interactive 3D look at the wake an airliner leaves behind, and what happens if you fly into it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--ikb:#002fa7;--deep:#001f73;--gold:#f5b72e;--rose:#ff6a9c;--sky:#8fdcff;
+--bg:light-dark(#fff,#050b24);--ink:light-dark(#0b0f1c,#eef1fb);--soft:light-dark(#525a70,#a9b3d3);--line:light-dark(#d5d9e6,#26315a);--key:light-dark(#002fa7,#9db7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:23px}p{margin:0;max-width:66ch}a{color:var(--key)}[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(40px,6vw,84px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh;height:100svh;min-height:700px;max-height:1100px}
+.stage{position:relative;background:var(--ikb);color:#fff;overflow:hidden}
+.stage canvas#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage::after{content:'';position:absolute;inset:0 0 auto;height:280px;background:linear-gradient(#002fa7,#002fa7cc 45%,#002fa700);pointer-events:none}
+.top{z-index:1;position:absolute;left:24px;right:24px;top:22px;pointer-events:none}.top button{pointer-events:auto}
+.book{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;pointer-events:auto}.book a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:3px;background:#001f73;color:#fff;font-size:15px;text-decoration:none}.book a:hover{background:#0b37a8}.book [aria-current]{background:#fff;color:#002fa7}
+h1{font-size:clamp(30px,3.5vw,46px)}
+.tabs{display:flex;gap:24px;margin-top:8px}.tabs button{padding:6px 0;border-bottom:3px solid transparent;color:#d5deff;font-size:17px}.tabs [aria-selected=true]{color:#fff;border-color:var(--gold)}
+#say{margin-top:14px;font:italic 20px/1.35 Georgia,serif;max-width:32ch;min-height:2.7em}
+.tag{position:absolute;left:0;top:0;font-size:13px;line-height:1.3;white-space:nowrap;pointer-events:none;will-change:transform}
+.tag.pl{background:#fff;color:#002fa7;padding:3px 8px;border-radius:2px}.tag.you{background:var(--gold);color:#0b0f1c}
+.feel{position:absolute;left:0;bottom:0;right:0;padding:14px 24px 16px;background:var(--deep);display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:4px 28px;align-items:center}
+#v{font:25px/1.15 Georgia,serif}#vd{font-size:15px;color:#d5deff;margin-top:4px;min-height:3em;max-width:62ch}
+.feel canvas{width:100%;height:96px;display:block}
+.views{position:absolute;right:24px;bottom:142px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;left:24px;pointer-events:none}.views button{pointer-events:auto;background:#001f73;color:#fff;padding:0 13px;border-radius:3px;font-size:15px}.views button:hover{background:#0b37a8}.views [aria-pressed=true]{background:#fff;color:#002fa7}.views .z{width:44px;padding:0;font-size:20px}
+.pad{position:absolute;right:24px;bottom:200px;display:grid;grid-template-columns:repeat(3,52px);gap:6px}.pad button{height:52px;background:#fff;color:#002fa7;border-radius:3px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.side{overflow-y:auto;padding:22px 24px 28px}
+.side fieldset{border:0;padding:0;margin:0 0 16px}.side legend{padding:0;font-size:15px;font-weight:500;margin-bottom:6px}
+.opt{display:flex;flex-wrap:wrap;gap:6px}.opt button{padding:0 11px;border:1px solid var(--line);border-radius:3px;font-size:15px}.opt button:hover{border-color:var(--key)}.opt [aria-pressed=true]{background:#002fa7;border-color:#002fa7;color:#fff}
+.sl{display:grid;grid-template-columns:1fr auto;font-size:15px;border-top:1px solid var(--line);padding-top:9px}.sl output{font-variant-numeric:tabular-nums}.sl input{grid-column:1/-1}
+input[type=range]{appearance:none;width:100%;height:38px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--key)}input[type=range]::-moz-range-track{height:3px;background:var(--key)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:var(--key)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--key)}
+.go{background:var(--gold);color:#0b0f1c;font-weight:500;border-radius:3px;padding:0 20px;width:100%;margin:4px 0 14px;height:50px}.go:hover{background:#ffcf5e}
+.k{color:var(--soft);font-size:15px}
+.side dl{display:grid;grid-template-columns:auto 1fr;margin:14px 0;font-size:15px}.side dt,.side dd{padding:6px 0;border-top:1px solid var(--line);margin:0}.side dt{color:var(--soft)}.side dd{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:980px){.lab{display:block;height:auto;max-height:none;min-height:0}.stage{height:min(94svh,800px);min-height:670px}.side{overflow:visible;padding:24px max(4vw,16px)}}
+@media(max-width:600px){.top{left:16px;right:16px;top:16px}#say{font-size:18px;margin-top:8px}.feel{grid-template-columns:minmax(0,1fr);padding:12px 16px}.feel canvas{height:70px}#v{font-size:22px}.views{bottom:214px;left:8px;right:8px;gap:4px}.views button{padding:0 10px;font-size:14px}.pad{right:12px;bottom:226px}.fly .views{display:none}}
+</style>
+<main class="lab">
+<section class="stage" id="stage" aria-label="3D view">
+<canvas id="gl" aria-label="3D scene of an aircraft trailing two vortices. Drag to look around."></canvas>
+<div id="tags"></div>
+<div class="top"><nav class="book" aria-label="Playbook"><a href="../jet-engines/">Engines</a><a href="./" aria-current="page">Wake turbulence</a></nav><h1>Wake turbulence</h1>
+<div class="tabs" role="tablist"><button role="tab" id="t-air" aria-selected="true">Fly through a wake</button><button role="tab" id="t-app" aria-selected="false">Land behind a jet</button></div>
+<p id="say"></p></div>
+<div class="pad" id="pad" hidden><span></span><button data-k="up" aria-label="Fly higher">↑</button><span></span><button data-k="left" aria-label="Move left">←</button><button data-k="down" aria-label="Fly lower">↓</button><button data-k="right" aria-label="Move right">→</button></div>
+<div class="views" id="views"></div>
+<div class="feel"><div aria-live="polite"><div id="v"></div><p id="vd"></p></div><canvas id="wing" aria-label="Air speed up and down along your wing, seen from behind"></canvas></div>
+</section>
+<aside class="side" id="side">
+<fieldset><legend>The plane in front</legend><div class="opt" id="lead"></div></fieldset>
+<fieldset><legend>You are flying</legend><div class="opt" id="foll"></div></fieldset>
+<div id="airc">
+<fieldset><legend>Put yourself</legend><div class="opt" id="spots"></div></fieldset>
+<label class="sl">Distance behind<output id="o-dist"></output><input type="range" id="dist" min="0.5" max="10" step="0.1"></label>
+<label class="sl">Height<output id="o-dz"></output><input type="range" id="dz" min="-1100" max="300" step="5"></label>
+<label class="sl">Sideways<output id="o-dy"></output><input type="range" id="dy" min="-400" max="400" step="2"></label>
+</div>
+<div id="appc" hidden>
+<button class="go" id="start">Start the approach</button>
+<label class="sl">Distance behind<output id="o-sep"></output><input type="range" id="sep" min="2.5" max="8" step="0.5"></label>
+<p class="k" id="rule" style="margin-bottom:10px"></p>
+<label class="sl">Crosswind from the left<output id="o-wind"></output><input type="range" id="wind" min="0" max="15" step="1"></label>
+</div>
+<label class="sl">Weight of the plane in front<output id="o-load"></output><input type="range" id="load" min="60" max="100" step="1"></label>
+<label class="sl" id="ktl">Its speed<output id="o-kt"></output><input type="range" id="kt" min="110" max="300" step="1"></label>
+<fieldset style="border-top:1px solid var(--line);padding-top:9px"><legend style="float:left;width:100%">The air</legend><div class="opt" id="air" style="clear:both"></div></fieldset>
+<dl id="facts"></dl>
+<p class="k">You can't see a wake in real life. The colour is only here so that you can. Distance along the trail is squeezed <span id="sq"></span> times; heights and widths are to scale.</p>
+</aside></main>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 64px;align-items:start}.two p+p{margin-top:14px}.big{font-size:18px}
+.str{display:grid;gap:14px}.str div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;align-items:center;font-size:15px}.str i{display:block;height:26px;background:var(--gold)}.str i b{font-weight:400}.str span:last-child{grid-column:2;color:var(--soft);font-size:14px}
+.blue{background:#002fa7;color:#fff}.blue a{color:#fff}.blue .k{color:#d5deff}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 44px;margin-top:34px}.rules h3{margin-bottom:8px}.rules button{margin-top:12px;padding:0 15px;border:1px solid #9fb4f5;border-radius:3px;color:#fff;font-size:15px}.rules button:hover{background:#fff;color:#002fa7}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:18px}th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}th{color:var(--soft)}
+.src{margin-top:26px;font-size:15px}.src li{margin:5px 0}.src ul{padding-left:18px;margin:8px 0 0}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.str div{grid-template-columns:minmax(0,1fr)}.str span:last-child{grid-column:1}}
+</style>
+<section class="band"><div class="in two">
+<div><h2>It comes from the wings, not the engines</h2></div>
+<div class="big"><p>A wing holds a plane up by pushing air down. The pressure below it is higher than above, so air also slips around each wing tip. Behind the plane that motion rolls up into two spinning tubes, turning opposite ways, with air pouring down between them.</p>
+<p>Any plane that is flying makes them, even one gliding with its engines off. They begin when the wings take the weight at take-off and stop when the wheels take it back at touchdown. (The blast behind an engine is a separate thing. For what goes on in there, see <a href="../jet-engines/">the engines tab</a>.)</p></div>
+</div></section>
+
+<section class="band blue"><div class="in"><h2>How pilots stay out of it</h2>
+<div class="rules">
+<div><h3>Stay above, land beyond</h3><p>A wake sinks. So a pilot landing behind a bigger jet flies at or above its path, and touches down past the point where it did.</p><button data-r="above">Try it 180 ft higher</button></div>
+<div><h3>Give it time</h3><p>The spin fades with time, and faster when the air is rough. Controllers leave a longer gap behind bigger planes, and longest for the smallest plane behind the biggest.</p><button data-r="gap">Try the full gap</button></div>
+<div><h3>Watch for a light wind</h3><p>Near the ground the two tubes slide apart at 2 or 3 knots. A light crosswind can cancel that for the tube on the windy side, and leave it sitting on the runway. A strong wind clears both away.</p><button data-r="wind">Try a 3 knot crosswind</button></div>
+</div></div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Heavy, slow and short-winged is worst</h2><p class="big" style="margin-top:16px">Strength depends on weight, divided by speed and wingspan. A slow wing has to push harder on the air it meets, and so the strongest wakes near an airport come from big jets flying slowly.</p></div>
+<div><div class="str" id="str"></div><p class="k" style="margin-top:16px">Calculated at maximum landing weight and typical approach speed, at sea level.</p></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in two">
+<div><h2>If you feel one from your seat</h2></div>
+<div class="big"><p>It is usually one or two sharp jolts, or a quick tilt to one side that the pilots level out, often in clear, smooth air. Then it stops, because you have flown out of the other side. That suddenness is the clue: weather turbulence tends to go on for longer.</p>
+<p>It is also a reason for that long wait at the end of a runway after a big jet leaves, and for some go-arounds. And it is a good reason to keep your seat belt on.</p></div>
+</div></section>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="in">
+<h2>What is real here</h2>
+<p class="big" style="margin-top:14px">The wake is calculated, not drawn by hand. This is how it compares with published figures.</p>
+<table><thead><tr><th>Measure</th><th>This page</th><th>Published</th></tr></thead><tbody id="chk"></tbody></table>
+<div class="two" style="margin-top:28px"><div><h3>Where it simplifies</h3><p style="margin-top:8px">The two tubes stay straight and fade smoothly. Real ones wobble, link up, burst and sometimes bounce off the ground. How much roll each following plane can hold off (<span id="ctl"></span>) is an estimate, not a published figure. The approach treats all planes as flying a steady 3 degree path. This is for learning, not for planning a flight.</p></div>
+<div class="src" style="margin-top:0"><h3>Sources</h3><ul>
+<li><a href="https://www.faa.gov/air_traffic/publications/aim_html/chap7_section_4.html">FAA Aeronautical Information Manual, 7-4</a>: how wakes move, and how to avoid them</li>
+<li><a href="https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-23H.pdf">FAA AC 90-23H</a>: sinking, ground effect and wind</li>
+<li><a href="https://www.faa.gov/documentLibrary/media/Order/JO_7110.126A.pdf">FAA JO 7110.126A</a>: gaps on approach</li>
+<li><a href="https://ntrs.nasa.gov/api/citations/20040086767/downloads/20040086767.pdf">NASA, wake vortices near the ground</a>: strength, spacing and sink rate</li>
+<li><a href="https://ntrs.nasa.gov/api/citations/20140003974/downloads/20140003974.pdf">NASA, wake vortex models</a>: how fast the air spins at each distance from the centre</li></ul></div></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="wake.js"></script><script src="planes.js"></script><script src="app.js"></script>
+</body></html>

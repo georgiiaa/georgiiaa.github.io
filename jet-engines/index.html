@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Jet engines</title>
+<title>Jet engines playbook</title>
 <meta name="description" content="Interactive 3D jet engine explorer. Pick one of five real turbofan engines, spin it, cut it open, watch the air flow, pull it apart part by part and rebuild it in the right order. Ultramarine blue stage with gold and rose rotors, a cross-section chart of temperature and pressure, a true-scale size comparison, and a spotting guide with a quiz for telling which engine an airliner has by blade count. Also known as an exploded view or engine cutaway simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -22,6 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;min-he
 .stage{position:relative;background:var(--ikb);color:#fff;display:flex;flex-direction:column;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
 .top{position:relative;padding:22px 24px 0;pointer-events:none}.top button{pointer-events:auto}
+.book{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;pointer-events:auto}.book a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:3px;background:#001f73;color:#fff;font-size:15px;text-decoration:none}.book a:hover{background:#0b37a8}.book [aria-current]{background:#fff;color:#002fa7}
 h1{font-size:clamp(30px,3.5vw,46px)}
 .pick{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
 .pick button{text-align:left;padding:7px 0;line-height:1.25;border-bottom:3px solid transparent;color:#cfdaff}
@@ -65,7 +66,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
   <div class="stage" id="stage">
     <canvas id="c" aria-label="3D engine. Drag to turn, click a part to select it. Every part is also in the parts list."></canvas>
     <div id="tags"></div>
-    <div class="top"><h1>Jet engines</h1><div class="pick" id="pick"></div><div id="say" role="status">Drag to turn it. Click any part.</div><a class="jump" href="#spot">Find the engine on your flight</a></div>
+    <div class="top"><nav class="book" aria-label="Playbook"><a href="./" aria-current="page">Engines</a><a href="../wake-turbulence/">Wake turbulence</a></nav><h1>Jet engines playbook</h1><div class="pick" id="pick"></div><div id="say" role="status">Drag to turn it. Click any part.</div><a class="jump" href="#spot">Find the engine on your flight</a></div>
     <div class="fill"></div>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset the view" style="font-size:14px">Fit</button></div>
     <div class="rpm" id="rpm"></div>

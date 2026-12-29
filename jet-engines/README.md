@@ -1,4 +1,4 @@
-# Jet engines
+# Jet engines playbook
 
 An interactive 3D workshop for five real turbofan engines: JT8D, F100, CFM56-7B, Trent XWB and PW1100G.
 Spin them, cut them open, run air through, strip them to the bench and rebuild them in the right order.
