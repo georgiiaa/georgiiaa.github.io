@@ -2,29 +2,29 @@
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t),num=n=>Math.round(n).toLocaleString('en-US');
 const S={id:'cfm56',speed:still?0:.6,explode:0,cut:true,air:false,tint:true,ab:false,sel:null,solo:null,quiz:null};
-const SHAFT={lp:'#f5b72e',fan:'#ffe39a',ip:'#8fdcff',hp:'#ff4f8b',still:'#c9d2ea'};
+const SHAFT={lp:'#a9b2c6',fan:'#ccd3e0',ip:'#7d9be8',hp:'#002fa7',still:'#e3e8f2'};
 const spoolOf={fan:'lp',gear:'fan',lpc:'lp',lpt:'lp',shaft:'lp',ipc:'ip',ipt:'ip',hpc:'hp',hpt:'hp'};
 
 /* ---------- scene ---------- */
-const stage=$('stage'),canvas=$('c'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.05,200);
+let host=$('stage');const stage=host,canvas=$('c'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.05,200);
 let gl; try{gl=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){$('say').textContent='This browser could not start 3D graphics. The parts list and everything below still work.'}
-if(gl){gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=1.12;
+if(gl){gl.toneMapping=THREE.LinearToneMapping;gl.toneMappingExposure=.74;
   // A studio of white light panels in a blue room, baked once for the metal to reflect
-  const room=new THREE.Scene();room.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:'#6d7fb8',side:THREE.BackSide})));
+  const room=new THREE.Scene();room.add(new THREE.Mesh(new THREE.SphereGeometry(20,32,16),new THREE.MeshBasicMaterial({color:'#838da1',side:THREE.BackSide})));
   for(const[x,y,z,w,h,v]of[[0,14,3,22,7,9],[-13,4,9,7,9,5],[13,3,8,5,12,3.5],[0,-13,4,20,3,1.2],[-8,6,-12,14,3,3]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(v,v,v),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)}
   const pm=new THREE.PMREMGenerator(gl);scene.environment=pm.fromScene(room,.03).texture}
 const sun=new THREE.DirectionalLight('#fff',1.6);sun.position.set(-4,8,6);scene.add(sun);
 
 const LOOK={ // role: [colour by shaft, metalness, roughness, natural metal colour]
-  lp:['#d99a1c',.85,.36,'#9aa3b3'],lpblade:['#ffc94d',.8,.27,'#c3c9d4'],fan:['#d8bd72',.85,.36,'#9aa3b3'],fanblade:['#ffe39a',.75,.27,'#c9ced8'],
-  ip:['#4fb4e0',.8,.36,'#98a2b5'],ipblade:['#a5e4ff',.75,.28,'#bcc5d4'],hp:['#d62f69',.8,.36,'#8d8a93'],hpblade:['#ff6a9c',.75,.28,'#b3aca8'],
-  case:['#aeb9d6',.8,.38,'#a3abba'],hotcase:['#a8a6b6',.8,.42,'#8b7f7c'],vane:['#dbe2f3',.75,.32,'#cfd5e0'],hot:['#c5c1cf',.75,.38,'#9a8574'],liner:['#c9b7a6',.7,.46,'#a5774f'],
-  cowl:['#f3f5fb',.05,.35,'#f3f5fb'],nose:['#20242e',.35,.4,'#20242e'],paint:['#fff',0,.5,'#fff'],bolt:['#7c88a8',.85,.35,'#747b8a'],dark:['#1b1d28',.2,.8,'#15161d'],gearcase:['#8996bd',.6,.45,'#8c8f86'],
-  star:['#e9edf8',.85,.28,'#c8ccd6'],petal:['#8f97b0',.8,.4,'#6d6a6e'],petal2:['#a9b1c9',.8,.38,'#827d7d'],cut:['#fff',0,.75,'#fff'],flame:['#ffb347',0,1,'#ffb347']};
-const built={};let M;
-function dress(){for(const p of M.parts)for(const m of Object.values(p.mats)){const L=LOOK[m.role];m.color.set(S.tint?L[0]:L[3]);m.metalness=L[1];m.roughness=L[2];m.envMapIntensity=m.role=='cowl'?.55:1.1;
-  if(m.role=='flame'){m.transparent=true;m.depthWrite=false;m.color.set('#000');m.emissive.set('#ff8a30')}
-  else{m.emissive.set(p.id===S.sel&&!S.solo?'#3b62ff':'#000');m.emissiveIntensity=p.id===S.sel?.42:0}}}
+  lp:['#a4abb9',.9,.32,'#9aa3b3'],lpblade:['#d3d8e2',.9,.24,'#c3c9d4'],fan:['#b4bbc8',.9,.32,'#9aa3b3'],fanblade:['#dde1ea',.88,.24,'#c9ced8'],
+  ip:['#5f82e0',.55,.36,'#98a2b5'],ipblade:['#8fabf2',.5,.3,'#bcc5d4'],hp:['#0026a0',.35,.36,'#8d8a93'],hpblade:['#0a3cc4',.35,.3,'#b3aca8'],
+  case:['#d4d8e0',.7,.36,'#a3abba'],hotcase:['#c3c7d0',.7,.4,'#8b7f7c'],vane:['#e4e7ee',.65,.32,'#cfd5e0'],hot:['#cfd2da',.7,.36,'#9a8574'],liner:['#c9ccd4',.7,.42,'#a5774f'],
+  cowl:['#0030b4',.0,.5,'#0030b4'],nose:['#0026a0',.1,.4,'#20242e'],paint:['#fff',0,.5,'#fff'],bolt:['#9aa2b4',.85,.33,'#747b8a'],dark:['#1b2442',.2,.8,'#15161d'],gearcase:['#b9bfcc',.7,.4,'#8c8f86'],
+  star:['#eef0f5',.88,.26,'#c8ccd6'],petal:['#a9afbd',.8,.38,'#6d6a6e'],petal2:['#c0c5d0',.8,.36,'#827d7d'],cut:['#f4f6fa',0,.8,'#f4f6fa'],flame:['#ffb347',0,1,'#ffb347']};
+const built={},sink=new THREE.Color('#eef1f7');let M;
+function dress(){for(const p of M.parts)for(const m of Object.values(p.mats)){const L=LOOK[m.role];m.color.set(S.tint?L[0]:L[3]);if(host!==stage&&S.sel&&!S.solo&&p.id!==S.sel)m.color.lerp(sink,.86);m.metalness=L[1];m.roughness=L[2];m.envMapIntensity=m.role=='cowl'?.55:1.1;
+  if(m.role=='flame'){m.visible=!(host!==stage&&S.sel&&!S.solo&&p.id!==S.sel);m.transparent=true;m.depthWrite=false;m.color.set('#000');m.emissive.set('#ff8a30')}
+  else{m.emissive.set(p.id===S.sel&&!S.solo&&host===stage?'#3b62ff':'#000');m.emissiveIntensity=p.id===S.sel?.42:0}}}
 const showCut=()=>M.parts.forEach(p=>{p.whole.visible=!S.cut;p.cut.visible=S.cut;p.petals?.forEach(q=>q.arm.visible=!(S.cut&&q.a>.05&&q.a<2.15))});
 
 /* ---------- where each part sits ---------- */
@@ -68,8 +68,8 @@ function frame(){
   V.gd=f*1.03;if(!V.ready){V.d=V.gd;V.t.copy(V.gt);V.ready=true}
 }
 function size(){
-  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!gl)return;gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.setSize(w,h,false);cam.aspect=w/h;
-  const f=stage.querySelector('.fill'),r=f.getBoundingClientRect(),s=stage.getBoundingClientRect();pad={t:Math.max(0,(r.top-s.top)/h-.06),b:(s.bottom-r.bottom)/h,h:.045};
+  const w=host.clientWidth,h=host.clientHeight;if(!w||!gl)return;gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.setSize(w,h,false);cam.aspect=w/h;
+  const f=host.querySelector('.fill'),r=f.getBoundingClientRect(),s=host.getBoundingClientRect();pad={t:Math.max(0,(r.top-s.top)/h-.06),b:(s.bottom-r.bottom)/h,h:.045};
   cam.setViewOffset(w,h,0,-(pad.t-pad.b)/2*h,w,h);cam.updateProjectionMatrix();frame();if(M&&V.ready)gl.render(scene,cam) // no blank flash after a resize
 }
 
@@ -87,18 +87,18 @@ function streams(){
   flow.p=Array.from({length:N},()=>{const p={};seed(p,true);return p});
 }
 function seed(p,any){p.core=Math.random()<1/(1+M.E.bpr);const q=p.core?M.pc:M.pb;p.x=any?lerp(q[0][0],q[q.length-1][0],Math.random()):q[0][0];p.a=Math.random()*TAU;p.f=Math.sqrt(Math.random());p.v=.85+Math.random()*.3}
-const C0=new THREE.Color('#d9ecff'),C1=new THREE.Color('#ffffff'),C2=new THREE.Color('#ffdf6b'),C3=new THREE.Color('#ff9a4d'),C4=new THREE.Color('#ff5a6e'),cc=new THREE.Color();
+const C0=new THREE.Color('#5b7fe0'),C2=new THREE.Color('#002fa7'),C3=new THREE.Color('#ff7a1f'),C4=new THREE.Color('#ffa66b'),cc=new THREE.Color();
 function blow(dt){const E=M.E,[b0,b1]=E.burn,te=E.turb[E.turb.length-1][3];
   flow.p.forEach((p,i)=>{const q=p.core?M.pc:M.pb,end=q[q.length-1][0];p.x+=dt*p.v*E.R*(p.core?(p.x<0?1.1:p.x<b0?1.2:p.x<b1?1:2.1):1.5)*(.25+S.speed*1.3);if(p.x>end)seed(p);
     const[r0,r1]=channelAt(q,p.x),r=lerp(r0,r1,.06+.88*p.f),j=i*3;flow.pos[j]=p.x;flow.pos[j+1]=Math.cos(p.a)*r;flow.pos[j+2]=Math.sin(p.a)*r;
     if(p.core){if(p.x<b0)cc.lerpColors(C0,C2,clamp((p.x-E.core[0][0])/(b0-E.core[0][0]),0,1)*.75);else if(p.x<b1)cc.lerpColors(C2,C3,(p.x-b0)/(b1-b0));else cc.lerpColors(C3,C4,clamp((p.x-b1)/(te-b1),0,1))}else cc.copy(C0);
-    if(S.ab&&E.ab&&p.x>E.ab[0]+.15)cc.set(p.core?'#fff0c2':'#ffb36b');
+    if(S.ab&&E.ab&&p.x>E.ab[0]+.15)cc.set(p.core?'#ff7a1f':'#ffa66b');
     flow.col[j]=cc.r;flow.col[j+1]=cc.g;flow.col[j+2]=cc.b});
   flow.g.attributes.position.needsUpdate=flow.g.attributes.color.needsUpdate=true}
 // Afterburner plume, drawn as one glowing sleeve
-const plume=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40,40,true).rotateZ(Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},k:{value:0}},
+const plume=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40,40,true).rotateZ(Math.PI/2),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:THREE.NormalBlending,uniforms:{t:{value:0},k:{value:0}},
   vertexShader:'varying float u;varying vec3 n,e;uniform float t;void main(){u=position.x+.5;vec3 p=position;float w=.41*(1.-.55*u)*(1.+.07*cos(u*34.));p.x=u*2.4;p.yz*=w;n=normalize(normalMatrix*vec3(0.,position.yz));vec4 m=modelViewMatrix*vec4(p,1.);e=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-  fragmentShader:'varying float u;varying vec3 n,e;uniform float t,k;void main(){float f=pow(abs(dot(n,e)),1.6),d=.6+.4*cos(u*34.-1.);float a=f*(1.-u)*(1.-u)*k*(.93+.07*sin(t*31.+u*20.));gl_FragColor=vec4(mix(vec3(.55,.35,1.),vec3(1.,.72,.4),d)*a*1.15,a);}'}));
+  fragmentShader:'varying float u;varying vec3 n,e;uniform float t,k;void main(){float f=pow(abs(dot(n,e)),1.6),d=.6+.4*cos(u*34.-1.);float a=f*(1.-u)*(1.-u)*k*(.93+.07*sin(t*31.+u*20.));gl_FragColor=vec4(mix(vec3(1.,.74,.48),vec3(.98,.45,.12),d),a);}'}));
 plume.visible=false;plume.frustumCulled=false;scene.add(plume);
 
 /* ---------- choosing and moving parts ---------- */
@@ -146,7 +146,7 @@ $('burn').onclick=()=>{S.ab=!S.ab;say(S.ab?'Afterburner lit. The petals open to 
 $('strip').onclick=strip;$('mend').onclick=mend;$('quiz').onclick=quiz;
 const flat=()=>{V.gy=.3};const zoom=k=>V.zoom=clamp(V.zoom*k,.25,1.8);$('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);$('zfit').onclick=()=>{V.zoom=1;V.yaw=.62;V.pitch=.26;frame()};
 function rpm(){const E=M.E,L={fan:'Fan',lp:E.gear?'Low-pressure shaft':'Fan and low-pressure shaft',ip:'Intermediate shaft',hp:'High-pressure shaft'};
-  $('rpm').innerHTML=['fan','lp','ip','hp'].filter(k=>E.rpm[k]).map(k=>`<span><i style="background:${S.tint?SHAFT[k]:'#c9d2ea'}"></i>${L[k]} ${E.rpmGuess?'about ':''}${num(E.rpm[k]*S.speed)} rpm</span>`).join('')}
+  $('rpm').innerHTML=['fan','lp','ip','hp'].filter(k=>E.rpm[k]).map(k=>`<span><i style="background:${S.tint?SHAFT[k]:'#c9d2e4'}"></i>${L[k]} ${E.rpmGuess?'about ':''}${num(E.rpm[k]*S.speed)} rpm</span>`).join('')}
 function ui(){
   const E=M.E;for(const k of['pick','swap'])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e==S.id));
   for(const[k,v]of[['cut',S.cut],['air',S.air&&intact()&&!S.solo],['tint',S.tint],['burn',S.ab]])$(k).setAttribute('aria-pressed',!!v);$('burn').hidden=!E.ab;rpm();
@@ -168,11 +168,11 @@ function ui(){
 }
 let tagEls={};for(const k of['list','tags'])$(k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.p;pickPart(i);if(k=='list')$('list').querySelector(`[data-p=${i}]`)?.focus({preventScroll:true})};
 function tags(){
-  const w=stage.clientWidth,h=stage.clientHeight,any=M.parts.some(p=>p.t>.5),wide=w>700,used=[];
+  const w=host.clientWidth,h=host.clientHeight,any=M.parts.some(p=>p.t>.5),wide=w>(host===stage?700:520),used=[];
   const L=Object.entries(tagEls).map(([i,el])=>{const p=M.by[i],show=!S.solo&&(p.t>.97||(!any&&S.explode>.45)||i==S.sel&&(any||S.explode>.45))&&(wide||i==S.sel);el.hidden=!show;if(!show)return null;
     const up=p.t<.5&&i!='gearbox',r=i=='gearbox'?0:p.r;pv.set(p.mid+p.g.position.x,p.g.position.y+(up?r:i=='gearbox'?p.box[0]:-r),0).project(cam);
     return{el,x:(pv.x+1)/2*w,y:(1-pv.y)/2*h,up,lw:el.offsetWidth}}).filter(Boolean).sort((a,b)=>a.x-b.x);
-  for(const o of L){let x=clamp(o.x-o.lw/2,6,w-o.lw-6),y=o.y+(o.up?-40:14),n=0;while(n++<7&&used.some(u=>x<u.x+u.w+4&&x+o.lw+4>u.x&&Math.abs(y-u.y)<28))y+=o.up?-29:29;used.push({x,y,w:o.lw});o.el.style.setProperty('--l',Math.max(0,o.up?o.y-y-26:y-o.y)+'px');o.el.style.setProperty('--x',clamp(o.x-x,4,o.lw-4)+'px');o.el.classList.toggle('dn',!o.up);o.el.style.transform=`translate(${x|0}px,${y|0}px)`}
+  for(const o of L){let x=clamp(o.x-o.lw/2,6,w-o.lw-6),y=o.y+(o.up?-34:12),n=0;while(n++<7&&used.some(u=>x<u.x+u.w+4&&x+o.lw+4>u.x&&Math.abs(y-u.y)<22))y+=o.up?-23:23;used.push({x,y,w:o.lw});o.el.style.setProperty('--l',Math.max(0,o.up?o.y-y-20:y-o.y)+'px');o.el.style.setProperty('--x',clamp(o.x-x,4,o.lw-4)+'px');o.el.classList.toggle('dn',!o.up);o.el.style.transform=`translate(${x|0}px,${y|0}px)`}
 }
 
 /* ---------- pointer: drag turns, pinch zooms, click selects ---------- */
@@ -182,10 +182,10 @@ const hit=(x,y)=>{const r=canvas.getBoundingClientRect(),q=new THREE.Vector2((x-
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==1)moved=0;pinch=0};
 canvas.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size==2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;return}
-  if(moved>4){V.gy=null;V.yaw+=dx*-.0075*-1;V.pitch=clamp(V.pitch+dy*.006,-1.2,1.35)}};
-canvas.onpointerup=e=>{if(ptr.has(e.pointerId)&&ptr.size==1&&moved<=6){const i=hit(e.clientX,e.clientY);if(i)pickPart(i);else if(S.sel){S.sel=null;S.solo=null;frame();dress();ui()}}ptr.delete(e.pointerId)};
+  if(moved>4){V.gy=V.gp=null;V.yaw+=dx*-.0075*-1;V.pitch=clamp(V.pitch+dy*.006,-1.2,1.35)}};
+canvas.onpointerup=e=>{if(ptr.has(e.pointerId)&&ptr.size==1&&moved<=6){const i=hit(e.clientX,e.clientY);if(LAB.onPick?.(i));else if(i)pickPart(i);else if(S.sel){S.sel=null;S.solo=null;frame();dress();ui()}}ptr.delete(e.pointerId)};
 canvas.onpointercancel=e=>ptr.delete(e.pointerId);
-canvas.ondblclick=e=>{if(S.quiz)return;const i=hit(e.clientX,e.clientY);if(i)solo(S.solo?null:i)};
+canvas.ondblclick=e=>{if(S.quiz||host!==stage)return;const i=hit(e.clientX,e.clientY);if(i)solo(S.solo?null:i)};
 canvas.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(e.deltaY*.008))}},{passive:false});
 
 /* ---------- each frame ---------- */
@@ -197,7 +197,7 @@ function tick(dt){
   M.ang.lp+=om('lp');M.ang.hp+=om('hp');M.ang.ip+=E.dir.ip?om('ip'):0;M.ang.fan=-M.ang.lp*32/98;
   for(const p of M.parts){
     const d=p.off?1:0;if(p.t!==d)p.t=still?d:clamp(p.t+Math.sign(d-p.t)*dt/1.15,0,1);
-    place(p);p.g.visible=!S.solo||S.solo===p.id;
+    place(p);p.g.visible=(!S.solo||S.solo===p.id)&&!S.hide?.includes(p.id);
     for(const s in p.rotors)p.rotors[s].rotation.x=s=='fan'?M.ang.fan+Math.PI/98:M.ang[s];
     // star gears: angle solved so each tooth meets a gap on the sun
     p.stars?.forEach(m=>{const a=m.userData.a;m.rotation.x=a+Math.PI-Math.PI/33+(a-M.ang.lp)*32/33});
@@ -207,10 +207,10 @@ function tick(dt){
   }
   const f=S.air&&!S.solo&&intact()&&M.parts.every(p=>p.t<.01);flow.m.visible=f;if(f)blow(dt);
   const pl=S.ab&&E.ab&&!S.solo&&intact();plume.visible=!!pl;if(pl){plume.position.x=M.x1-.02;plume.material.uniforms.t.value=T;plume.material.uniforms.k.value=clamp(M.open*1.2,0,1)}
-  if(V.gy!==null){V.yaw=still?V.gy:lerp(V.yaw,V.gy,k*.6);if(Math.abs(V.yaw-V.gy)<.002)V.gy=null}V.t.lerp(V.gt,still?1:k*.8);V.d=lerp(V.d,V.gd*V.zoom,still?1:k*.8);eye(V.t,V.d,cam.position);cam.lookAt(V.t);
+  if(V.gp!=null){V.pitch=still?V.gp:lerp(V.pitch,V.gp,k*.6);if(Math.abs(V.pitch-V.gp)<.002)V.gp=null}if(V.gy!==null){V.yaw=still?V.gy:lerp(V.yaw,V.gy,k*.6);if(Math.abs(V.yaw-V.gy)<.002)V.gy=null}V.t.lerp(V.gt,still?1:k*.8);V.d=lerp(V.d,V.gd*V.zoom,still?1:k*.8);eye(V.t,V.d,cam.position);cam.lookAt(V.t);
   if(gl){gl.render(scene,cam);tags()}
 }
-new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(stage);const ro=new ResizeObserver(()=>{size();drawSec()});ro.observe(stage);
+new IntersectionObserver(e=>vis=e[e.length-1].isIntersecting).observe(canvas);const ro=new ResizeObserver(()=>{size();drawSec()});ro.observe(stage);if($('fig'))ro.observe($('fig'));
 const loop=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;if(vis&&!window.LAB.hold)tick(dt);requestAnimationFrame(loop)};
 
 /* ---------- cross-section with temperature and pressure ---------- */
@@ -221,20 +221,20 @@ function drawSec(){
   const top=(E.cowl?E.cowl[1]:M.Ro)*1.04,k=Math.min(sc,250/top),H0=top*k+10,Y=r=>H0-r*k,h=130,Tt=H0+58,Pt=Tt+h+56,H=Pt+h+34;
   const path=(l,i)=>l.map(q=>`${X(q[0]).toFixed(1)},${Y(q[i]).toFixed(1)}`),chan=(l)=>{const n=[];for(let i=0;i<=70;i++){const x=lerp(l[0][0],l[l.length-1][0],i/70);n.push([x,...channelAt(l,x)])}return`M${path(n,1).join('L')}L${path(n,2).reverse().join('L')}Z`};
   let o='';const el=(x,r0,r1,w,col)=>o+=`<rect x="${(X(x)-w*sc/2).toFixed(1)}" y="${Y(r1).toFixed(1)}" width="${Math.max(1.4,w*sc).toFixed(1)}" height="${((r1-r0)*k).toFixed(1)}" fill="${col}"/>`;
-  const col={lp:'#e09a00',fan:'#e09a00',ip:'#2f9fd4',hp:'#e8306f'};
+  const col={lp:'#a9b2c6',fan:'#a9b2c6',ip:'#7d9be8',hp:'#002fa7'};
   if(E.cowl){const[l,rm,e]=E.cowl;o+=`<path d="M${X(l)},${Y(E.R*1.03)}C${X(l)},${Y(rm*.97)} ${X(l+.2*(e-l))},${Y(rm)} ${X(l+.42*(e-l))},${Y(rm)}S${X(e-.1)},${Y(channelAt(E.bypass,e)[1]*1.04)} ${X(e)},${Y(channelAt(E.bypass,e)[1])}L${X(.5*E.R)},${Y(E.R*1.04)}L${X(l+.1)},${Y(E.R*.99)}Z" fill="var(--line)"/>`}
   o+=`<path d="${chan(E.bypass)}" fill="var(--fill)"/><path d="${chan(E.core)}" fill="var(--line)" opacity=".6"/>`;
   o+=`<path d="M${X(E.fan.noseX)},${Y(0)}Q${X(-.1*E.R)},${Y(E.hub*.9)} ${X(0)},${Y(E.hub)}V${Y(0)}Z" fill="var(--soft)"/>`;
   E.fan.stages.forEach(([x,a,b,,w])=>el(x,a,b,w*1.1,col.lp));
   for(const[,sp,a,b,n]of E.comp)for(let i=0;i<n;i++){const p=(b-a)/n,x=a+p*(i+.27),[r0,r1]=channelAt(E.core,x);el(x,r0,r1,p*.4,col[sp])}
   for(const[,sp,a,b,n]of E.turb)for(let i=0;i<n;i++){const p=(b-a)/n,x=a+p*(i+.74),[r0,r1]=channelAt(E.core,x);el(x,r0,r1,p*.4,col[sp])}
-  {const[a,b]=E.burn,[r0,r1]=channelAt(E.core,a+(b-a)*.4);o+=`<rect x="${X(a+.1*(b-a))}" y="${Y(r1-.1*(r1-r0))}" width="${(b-a)*.75*sc}" height="${(r1-r0)*.8*k}" rx="${(r1-r0)*.3*k}" fill="#ff8a3c"/>`}
+  {const[a,b]=E.burn,[r0,r1]=channelAt(E.core,a+(b-a)*.4);o+=`<rect x="${X(a+.1*(b-a))}" y="${Y(r1-.1*(r1-r0))}" width="${(b-a)*.75*sc}" height="${(r1-r0)*.8*k}" rx="${(r1-r0)*.3*k}" fill="#f26a1b"/>`}
   o+=`<line x1="12" x2="${W-12}" y1="${H0}" y2="${H0}" stroke="var(--soft)" stroke-dasharray="14 4 3 4"/>`;
   const lf=E.fan.stages[E.fan.stages.length-1],xf=lf[0]+lf[4],[b0,b1]=E.burn,te=E.turb[E.turb.length-1][3],K=v=>num(v-273)+'°C',P=v=>(v<10?v.toFixed(1):Math.round(v))+' atm';
   const st=[[xa,c.t2,1],[-lf[4],c.t2,1],[xf,c.tf,E.fpr],[E.comp[0][2],c.tf,E.fpr],[b0,c.t3,c.p3],[b1,c.t4,c.p4],[E.turb[0][2],c.t4,c.p4],[te,c.t5,c.p5],[xe,c.t5*Math.pow(1/c.p5,.23),1]];
-  const chart=(y,i,max,cl,title,f,lab)=>{const yy=v=>y+h-(v-(i==1?273:0))/max*(h-22);o+=`<text x="12" y="${y-8}">${title}</text><line x1="12" x2="${W-12}" y1="${y+h}" y2="${y+h}" stroke="var(--line)"/><path d="M${st.map(q=>X(q[0]).toFixed(1)+','+yy(q[i]).toFixed(1)).join('L')}" fill="none" stroke="${cl}" stroke-width="3" stroke-linejoin="round"/>`;
-    for(const[j,dx,dy,an]of lab){const q=st[j];o+=`<circle cx="${X(q[0])}" cy="${yy(q[i])}" r="4.5" fill="${cl}"/><text x="${X(q[0])+dx}" y="${yy(q[i])+dy}" text-anchor="${an}">${f(q[i])}</text>`}};
-  chart(Tt,1,c.t4-273,'#f07a1f','Temperature of the core air',K,[[4,-9,-7,'end'],[5,-2,-9,'middle'],[7,9,-7,'start']]);
+  const chart=(y,i,max,cl,title,f,lab)=>{const yy=v=>y+h-(v-(i==1?273:0))/max*(h-22);o+=`<text x="12" y="${y-8}">${title}</text><line x1="12" x2="${W-12}" y1="${y+h}" y2="${y+h}" stroke="var(--line)"/><path d="M${st.map(q=>X(q[0]).toFixed(1)+','+yy(q[i]).toFixed(1)).join('L')}" fill="none" stroke="${cl}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    for(const[j,dx,dy,an]of lab){const q=st[j];o+=`<circle cx="${X(q[0])}" cy="${yy(q[i])}" r="3" fill="${cl}"/><text x="${X(q[0])+dx}" y="${yy(q[i])+dy}" text-anchor="${an}">${f(q[i])}</text>`}};
+  chart(Tt,1,c.t4-273,'#f26a1b','Temperature of the core air',K,[[4,-9,-7,'end'],[5,-2,-9,'middle'],[7,9,-7,'start']]);
   chart(Pt,2,c.p3,'var(--key)','Pressure of the core air',P,[[4,-9,2,'end'],[7,9,-9,'start']]);
   const mark=(a,b,t)=>{o+=`<text class="s" x="${X((a+b)/2)}" y="${H-10}" text-anchor="middle">${t}</text>`};mark(E.comp[0][2],E.comp[E.comp.length-1][3],'Compressors');mark(b0,b1,'Burn');mark(E.turb[0][2]+(te-b1)*.45,te+(te-b1)*.35,'Turbines');
   s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';s.innerHTML=o;
@@ -243,15 +243,15 @@ function drawSec(){
 
 /* ---------- comparison ---------- */
 {const k=118,base=364;let x=0,o='';const w=ENGINES.map(e=>e.R*2*k),tot=w.reduce((a,b)=>a+b,0)+60,g=(1200-tot)/5.4;x=0;
-  o+=`<g fill="#8fdcff" transform="translate(28 ${base-1.75*k})"><circle cx="0" cy="${.12*k}" r="${.115*k}"/><path d="M${-.2*k} ${.42*k}q0-${.13*k} ${.13*k}-${.13*k}h${.14*k}q${.13*k} 0 ${.13*k} ${.13*k}v${.5*k}h-${.08*k}v${.83*k}h-${.1*k}v-${.75*k}h-${.04*k}v${.75*k}h-${.1*k}v-${.83*k}h-${.08*k}z"/></g><text x="28" y="${base+20}" text-anchor="middle">1.75 m</text>`;x=60+g;
+  o+=`<g fill="#002fa7" transform="translate(28 ${base-1.75*k})"><circle cx="0" cy="${.12*k}" r="${.115*k}"/><path d="M${-.2*k} ${.42*k}q0-${.13*k} ${.13*k}-${.13*k}h${.14*k}q${.13*k} 0 ${.13*k} ${.13*k}v${.5*k}h-${.08*k}v${.83*k}h-${.1*k}v-${.75*k}h-${.04*k}v${.75*k}h-${.1*k}v-${.83*k}h-${.08*k}z"/></g><text x="28" y="${base+20}" text-anchor="middle">1.75 m</text>`;x=60+g;
   ENGINES.forEach((e,i)=>{const R=e.R*k,cx=x+R,cy=base-R,n=e.fan.stages[0][3],rc=Math.sqrt(e.hub*e.hub+(e.R*e.R-e.hub*e.hub)/(1+e.bpr))*k,h=e.hub*k;
-    o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#001f73"/><circle cx="${cx}" cy="${cy}" r="${rc}" fill="#f5b72e"/>`;
+    o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f3f5fa"/><circle cx="${cx}" cy="${cy}" r="${rc}" fill="#9db3e6"/>`;
     let d='';for(let j=0;j<n;j++){const a=j*TAU/n,q=(r,b)=>`${(cx+Math.cos(a+b)*r).toFixed(1)} ${(cy+Math.sin(a+b)*r).toFixed(1)}`;d+=`M${q(h,0)}Q${q((h+R)/2,.12)} ${q(R,.02)}`}
-    o+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="${R>100?1.5:1}" opacity=".8"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${h}" fill="#fff"/><text x="${cx}" y="${base+20}" text-anchor="middle">${e.name}</text>`;x+=2*R+g});
+    o+=`<path d="${d}" fill="none" stroke="#002fa7" stroke-width=".8" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#002fa7" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${h}" fill="#002fa7"/><text x="${cx}" y="${base+20}" text-anchor="middle">${e.name}</text>`;x+=2*R+g});
   $('sizes').innerHTML=o;
   const tip=e=>e.rpmGuess?null:(e.rpm.fan||e.rpm.lp)*TAU/60*e.R;
   const B=[['Bypass ratio','Parts of air going round the core for each part going through it. More is quieter and cheaper to run, but needs a bigger, heavier pod.',e=>e.bpr,e=>e.bpr+' to 1'],
-    ['Take-off thrust','In pounds-force. The gold bar is the F100 with its afterburner lit: a great deal of push from a very narrow engine.',e=>e.thrustAB||e.thrust,e=>num(e.thrustAB||e.thrust)],
+    ['Take-off thrust','In pounds-force. The orange bar is the F100 with its afterburner lit: a great deal of push from a very narrow engine.',e=>e.thrustAB||e.thrust,e=>num(e.thrustAB||e.thrust)],
     ['Fan tip speed at the shaft limit','Sound travels at about 340 m/s on a mild day at sea level. All four of these tips can pass it, but the geared fan passes it by the least.',tip,e=>tip(e)?num(tip(e))+' m/s':'no figure']];
   $('bars').innerHTML=B.map(([t,d,f,l],i)=>{const m=Math.max(...ENGINES.map(e=>f(e)||0));return`<div><h3>${t}</h3><p>${d}</p>${ENGINES.map(e=>`<div class="bar${i==1&&e.thrustAB?' hot':''}"><span>${e.name}</span><i style="width:${(f(e)||0)/m*100}%"></i><span>${l(e)}</span></div>`).join('')}</div>`}).join('')}
 
@@ -260,13 +260,17 @@ const set=(id,o)=>{go(id);Object.assign(S,{cut:true,air:false,tint:true},o.s);V.
 const TRY=[
   ['Watch the air divide','Colour follows temperature. Count how few specks go through the middle, then run the same test on the F100.','Run air through the Trent XWB',()=>set('trent',{s:{air:true,speed:.6},say:'9.6 parts go round for each part through the core.'})],
   ['See the gears mesh','The small sun gear is on the turbine shaft. The outer ring is on the fan. Follow one tooth of each.','Open the PW1100G gearbox',()=>set('gtf',{s:{speed:.25},solo:'gear',yaw:1.25,pitch:.12,say:'Sun in, ring out, a third of the speed and the other way round.'})],
-  ['Spot the shaft that turns backwards','On the Trent, the rose core spins against the gold and blue shafts. Slow it down and look at the blade angles: they are mirrored.','Slow the Trent XWB',()=>set('trent',{s:{speed:.2},yaw:.35,say:'Gold and blue one way, rose the other.'})],
+  ['Spot the shaft that turns backwards','On the Trent, the deep blue core spins against the silver and pale blue shafts. Slow it down and look at the blade angles: they are mirrored.','Slow the Trent XWB',()=>set('trent',{s:{speed:.2},yaw:.35,say:'Silver and pale blue one way, deep blue the other.'})],
   ['Light the afterburner','Look at the back of the F100 and switch it on. The petals open before the plume settles.','Go to the F100 nozzle',()=>set('f100',{s:{speed:1,ab:true},yaw:-.85,pitch:.2,say:'29,100 pounds of thrust, up from 17,800.'})],
   ['Cans against a ring','Early jets burned fuel in separate cans. Look at the nine in the JT8D, then find the single ring in any later engine.','Look at the JT8D cans',()=>set('jt8d',{s:{speed:.5},solo:'burner',yaw:.75,pitch:.3,say:'Nine flame tubes, linked so that one can light the next.'})],
   ['Rebuild one from the bench','All the parts are shuffled. Fit them from the inside out. If you choose too early, it tells you what has to go on first.','Scatter the CFM56',()=>set('cfm56',{s:{},then:()=>quiz(),say:'Build it from the inside out. Which part goes first?'})]];
 $('tries').innerHTML=TRY.map((t,i)=>`<div><h3>${t[0]}</h3><p>${t[1]}</p><button data-i="${i}">${t[2]}</button></div>`).join('');
 $('tries').onclick=e=>{const b=e.target.closest('button');if(b){TRY[b.dataset.i][3]();stage.scrollIntoView({behavior:still?'auto':'smooth'})}};
 
-window.LAB={S,V,tick,go,strip,mend,quiz,pickPart,solo,off,on,frame,get M(){return M},hold:false,TRY,hit};
+/* ---------- lending the canvas to the scroll story ---------- */
+const ghost=h=>{const g=h.querySelector('.ghost');if(!gl||!g||!canvas.width)return;gl.render(scene,cam);g.width=canvas.width;g.height=canvas.height;g.getContext('2d').drawImage(canvas,0,0)}; // a still, so the panel left behind is not empty
+const move=h=>{if(h===host)return;ghost(host);host=h;h.querySelector('.slot').append(canvas,$('tags'));V.ready=false;size()};
+const paint=quick=>{showCut();dress();ui();if(!quick)frame()};
+window.LAB={cycle,load,ghost,move,paint,stop:()=>clearTimeout(timer),sync:()=>{syncSp();syncEx()},S,V,tick,go,strip,mend,quiz,pickPart,solo,off,on,frame,get M(){return M},hold:false,TRY,hit};
 const h0=location.hash.slice(1);load(ENGINES.some(e=>e.id==h0)?h0:'cfm56');syncSp();requestAnimationFrame(loop);
 }

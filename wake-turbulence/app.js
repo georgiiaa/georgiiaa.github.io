@@ -158,7 +158,7 @@ function sync(changed){const a=S.mode=='air';sq=a?20:6;
   if(!a){$('start').textContent=P.run?'Start again':P.done?'Try again':'Start the approach';const m=minSep();$('rule').textContent=m?`The FAA minimum for this pair is ${m} miles.${S.sep<m?' You are too close.':''}`:'The FAA sets no extra wake gap for this pair.'}
   $('say').textContent=flat?'This browser could not start 3D graphics. The numbers and everything below still work.':a?'Every plane leaves two spinning tubes of air behind it.':'The jet has landed. The air it stirred up is still there.';
   const e=at(S.dist*W.NM/ws.V),w=w=>Math.round(w/W.FT*60/10)*10;$('facts').innerHTML=[['Strength at the start',Math.round(ws.G0)+' m²/s'],['Sinks at first by',w(ws.w0)+' ft a minute'],...(a?[['Age where you are',Math.round(S.dist*W.NM/ws.V)+' seconds'],['Has sunk by',ft(-e.z/W.FT)+' ft'],['Strength left',Math.round(e.g*100)+'%']]:[['Age when you arrive',Math.round(S.sep*W.NM/kf())+' seconds']])].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
-function go(m){S.mode=m;lastV='';hist=-9;if(m=='app')P=null;sync(true);view(m=='app'?'side':'you');snap=true}
+function go(m){S.mode=m;lastV='';hist=-9;if(m=='app')P=null;sync(true);view('side');snap=true}
 $('t-air').onclick=()=>go('air');$('t-app').onclick=()=>go('app');$('start').onclick=()=>{const was=P.run;start();if(!was)view('you')};
 $('views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join('')+'<button id="ar" aria-pressed="true">Air arrows</button><button class="z" data-z=".75" aria-label="Zoom in">+</button><button class="z" data-z="1.33" aria-label="Zoom out">−</button>';
 $('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)view(b.dataset.v);else if(b.dataset.z)G.d*=+b.dataset.z;else{S.arrows=!S.arrows;b.setAttribute('aria-pressed',S.arrows)}};
@@ -177,7 +177,7 @@ document.querySelector('.rules').onclick=e=>{const r=e.target.dataset.r;if(!r)re
 /* run */
 const feel=document.querySelector('.feel');
 function size(){cv.style.height=$('stage').clientHeight-feel.offsetHeight+'px';const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;const low=cv.clientWidth<600?-.02:-.01;cam.setViewOffset(w,h,0,h*low,w,h);cam.updateProjectionMatrix();pm.uniforms.h.value=R.domElement.height*1.1}
-S.dist=4;place('core');swap();sync();view('you');size();draw(0);const ro=new ResizeObserver(()=>{size();draw(0)});ro.observe($('stage'));ro.observe(feel);
+S.dist=4;place('core');swap();sync();view('side');size();draw(0);const ro=new ResizeObserver(()=>{size();draw(0)});ro.observe($('stage'));ro.observe(feel);
 let last=performance.now(),seen=true;const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe(cv);
 window.LAB={S,P:()=>P,hold:false,go,view,sync,start,draw,key,place,swap,step,snap:()=>{snap=true;draw(0)},judge,reset};
 (function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(seen&&!LAB.hold)draw(dt)})(last)}

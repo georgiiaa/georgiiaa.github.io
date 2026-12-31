@@ -51,23 +51,23 @@ const P=[
 // Front view with the true number of blades; scale is relative to the largest fan shown
 function front(g,k=1,nums=false){
   const R=84*k,c=100,h=R*(g.n>30?.33:.27),lip=R*1.13;let o='';
-  const L=g.flat?`<path d="M${c-lip} ${c}A${lip} ${lip} 0 1 1 ${c+lip} ${c}C${c+lip} ${c+lip*.72} ${c+lip*.62} ${c+lip*.97} ${c} ${c+lip*.97}S${c-lip} ${c+lip*.72} ${c-lip} ${c}Z" fill="#e7ebf7"/>`:`<circle cx="${c}" cy="${c}" r="${lip}" fill="#e7ebf7"/>`;
-  o+=L+`<circle cx="${c}" cy="${c}" r="${R}" fill="#001344"/>`;
+  const L=g.flat?`<path d="M${c-lip} ${c}A${lip} ${lip} 0 1 1 ${c+lip} ${c}C${c+lip} ${c+lip*.72} ${c+lip*.62} ${c+lip*.97} ${c} ${c+lip*.97}S${c-lip} ${c+lip*.72} ${c-lip} ${c}Z" fill="#e6ebf6"/>`:`<circle cx="${c}" cy="${c}" r="${lip}" fill="#e6ebf6"/>`;
+  o+=L+`<circle cx="${c}" cy="${c}" r="${R}" fill="#002fa7"/>`;
   if(g.n){const st=360/g.n,w=st*(g.n>30?.62:.8),q=(r,a)=>{a=(a-90)*Math.PI/180;return`${(c+Math.cos(a)*r).toFixed(1)} ${(c+Math.sin(a)*r).toFixed(1)}`},s=g.n>30?.35:1;
     const m=(h+R)/2,b=`M${q(h*.9,0)}Q${q(m,-7*s)} ${q(R*.985,5*s)}L${q(R*.985,5*s+w)}Q${q(m,w*1.05-5*s)} ${q(h*.9,w*.95)}Z`,e=`M${q(h*.9,0)}Q${q(m,-7*s)} ${q(R*.985,5*s)}`;
-    for(let i=0;i<g.n;i++)o+=`<g transform="rotate(${i*st} ${c} ${c})"><path d="${b}" fill="${g.dark?'#39415c':'#b9c3dd'}"/><path d="${e}" fill="none" stroke="#fff" stroke-width="${g.dark?2:1.1}"/></g>`;
-    if(nums)for(let i=0;i<g.n;i++){const a=(i*st+w*.55+3*s-90)*Math.PI/180,r=R*.84;o+=`<text x="${c+Math.cos(a)*r}" y="${c+Math.sin(a)*r+3}" text-anchor="middle" font-size="${g.n>30?7.5:10}" font-weight="700" fill="${g.dark?'#ffd86b':'#001344'}">${i+1}</text>`}
+    for(let i=0;i<g.n;i++)o+=`<g transform="rotate(${i*st} ${c} ${c})"><path d="${b}" fill="${g.dark?'#001a66':'#c6d1ec'}"/><path d="${e}" fill="none" stroke="#fff" stroke-width="${g.dark?2:1.1}"/></g>`;
+    if(nums)for(let i=0;i<g.n;i++){const a=(i*st+w*.55+3*s-90)*Math.PI/180,r=R*.84;o+=`<text x="${c+Math.cos(a)*r}" y="${c+Math.sin(a)*r+3}" text-anchor="middle" font-size="${g.n>30?7.5:10}" font-weight="700" fill="${g.dark?'#fff':'#001a66'}">${i+1}</text>`}
   }else o+=`<text x="${c}" y="${c+R*.62}" text-anchor="middle" fill="#cfdaff" font-size="${Math.max(9,11*k)}">count it yourself</text>`;
   const sp=[];for(let i=0;i<=24;i++){const a=i/24*5.2,r=h*(.12+.72*i/24);sp.push(`${(c+Math.cos(a)*r).toFixed(1)} ${(c+Math.sin(a)*r).toFixed(1)}`)}
-  o+=`<circle cx="${c}" cy="${c}" r="${h}" fill="#20283f"/><path d="M${sp.join('L')}" fill="none" stroke="#fff" stroke-width="${2.4*k}" stroke-linecap="round"/>`;
+  o+=`<circle cx="${c}" cy="${c}" r="${h}" fill="#001a66"/><path d="M${sp.join('L')}" fill="none" stroke="#fff" stroke-width="${2.4*k}" stroke-linecap="round"/>`;
   return`<svg viewBox="0 0 200 200" role="img" aria-label="${g.name} seen from the front${g.n?', '+g.n+' fan blades':''}">${o}</svg>`}
 // Side view, front on the left: what a window seat behind the wing shows
 function side(g){
-  const cowl=`fill="#f3f5fb"`,core=`fill="#8b96b8"`;let o='';
+  const cowl=`fill="#dfe6f5"`,core=`fill="#9db3e6"`;let o='';
   if(g.back=='one')o=`<path d="M205 46L226 50 205 54Z" ${core}/><path d="M14 50C14 26 34 14 70 13C120 12 170 20 208 33V67C170 80 120 88 70 87C34 86 14 74 14 50Z" ${cowl}/>`;
   else{const t=[];if(g.back=='saw'){for(let i=0;i<6;i++){const y=25+i*50/6;t.push(`L${156} ${y.toFixed(1)}L${166} ${(y+25/6).toFixed(1)}`)}t.push('L156 75')}else t.push('L158 25V75');
-    o=`<path d="M150 32C176 34 190 37 200 41V59C190 63 176 66 150 68Z" ${core}/><path d="M198 43L228 50 198 57Z" fill="#59658c"/><path d="M14 50C14 24 32 10 66 9C104 8 134 15 156 25${t.join('')}C134 85 104 92 66 91C32 90 14 76 14 50Z" ${cowl}/>`}
-  return`<svg viewBox="0 0 240 100" role="img" aria-label="Side of the pod: ${{one:'one long pod with a single exit',two:'short outer pod with the core sticking out behind',saw:'short outer pod with a saw-tooth edge and the core sticking out'}[g.back]}"><path d="M95 12C120 0 170-4 240-6V-30H60Z" fill="#7f9cf5"/>${o}</svg>`}
+    o=`<path d="M150 32C176 34 190 37 200 41V59C190 63 176 66 150 68Z" ${core}/><path d="M198 43L228 50 198 57Z" fill="#002fa7"/><path d="M14 50C14 24 32 10 66 9C104 8 134 15 156 25${t.join('')}C134 85 104 92 66 91C32 90 14 76 14 50Z" ${cowl}/>`}
+  return`<svg viewBox="0 0 240 100" role="img" aria-label="Side of the pod: ${{one:'one long pod with a single exit',two:'short outer pod with the core sticking out behind',saw:'short outer pod with a saw-tooth edge and the core sticking out'}[g.back]}"><path d="M95 12C120 0 170-4 240-6V-30H60Z" fill="#f1f4fa"/>${o}</svg>`}
 const cap={one:'One long pod, one exit',two:'Short pod, core sticks out',saw:'Saw-tooth edge'};
 
 let cur=0,nums=false;

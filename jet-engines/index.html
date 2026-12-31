@@ -1,72 +1,152 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Jet engines playbook</title>
-<meta name="description" content="Interactive 3D jet engine explorer. Pick one of five real turbofan engines, spin it, cut it open, watch the air flow, pull it apart part by part and rebuild it in the right order. Ultramarine blue stage with gold and rose rotors, a cross-section chart of temperature and pressure, a true-scale size comparison, and a spotting guide with a quiz for telling which engine an airliner has by blade count. Also known as an exploded view or engine cutaway simulator.">
+<title>Anatomy of an engine</title>
+<meta name="description" content="A scroll-through anatomy of a jet engine. A 3D airliner engine comes apart beside the text, then each part gets its own chapter, following the air from the fan to the exhaust. Below it, a workshop: pick one of five real turbofan engines, spin it, cut it open, watch the air flow, pull it apart part by part and rebuild it in the right order. Klein blue and silver on white, a cross-section chart of temperature and pressure, a true-scale size comparison, and a spotting guide with a quiz for telling which engine an airliner has by blade count. Also known as an exploded view or engine cutaway simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--ikb:#002fa7;--deep:#001f73;--gold:#f5b72e;--rose:#ff4f8b;--sky:#8fdcff;
---bg:light-dark(#fff,#050b24);--ink:light-dark(#0b0f1c,#eef1fb);--soft:light-dark(#525a70,#a9b3d3);--line:light-dark(#d5d9e6,#26315a);--key:light-dark(#002fa7,#9db7ff);--fill:light-dark(#eef1fb,#0e1840)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* White, one blue, thin lines, one typeface. The flame is the only warm colour. */
+:root{--ikb:#002fa7;--bg:#fff;--ink:#0d1b45;--soft:#5f6b8c;--line:#d8deec;--key:#002fa7;--fill:#f3f5fa;--pale:#9db3e6;--heat:#f26a1b;--gut:max(5vw,20px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:clamp(30px,4vw,46px)}h3{font-size:23px}p{margin:0;max-width:66ch}a{color:var(--key)}
+html{scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:400;line-height:1.15;letter-spacing:-.015em;margin:0;color:var(--ikb);text-wrap:balance}
+h2{font-size:clamp(24px,2.3vw,32px)}h3{font-size:18px;letter-spacing:-.005em}p{margin:0;max-width:60ch}
+a{color:var(--key);text-decoration-thickness:1px;text-underline-offset:.25em}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;min-height:44px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.band{padding:clamp(40px,6vw,84px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--ikb);outline-offset:3px}
+.band{padding:clamp(56px,7vw,104px) var(--gut)}.band .in{border-top:1px solid var(--ikb);padding-top:28px}.in{max-width:1400px;margin:auto}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.lab{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100vh;height:100svh;min-height:680px;max-height:1100px}
-.stage{position:relative;background:var(--ikb);color:#fff;display:flex;flex-direction:column;overflow:hidden}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
-.top{position:relative;padding:22px 24px 0;pointer-events:none}.top button{pointer-events:auto}
-.book{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;pointer-events:auto}.book a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:3px;background:#001f73;color:#fff;font-size:15px;text-decoration:none}.book a:hover{background:#0b37a8}.book [aria-current]{background:#fff;color:#002fa7}
-h1{font-size:clamp(30px,3.5vw,46px)}
-.pick{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
-.pick button{text-align:left;padding:7px 0;line-height:1.25;border-bottom:3px solid transparent;color:#cfdaff}
-.pick b{display:block;font-weight:500;font-size:17px}.pick span{font-size:14px}
-.pick button:hover{color:#fff}.pick [aria-pressed=true]{color:#fff;border-color:var(--gold)}
-#say{margin-top:12px;font:italic 19px/1.35 Georgia,serif;min-height:1.35em;max-width:34ch}
-#tags button{position:absolute;left:0;top:0;min-height:26px;padding:2px 9px;font-size:13px;line-height:1.35;white-space:nowrap;background:#fff;color:#002fa7;border-radius:2px;will-change:transform}
-#tags button::after{content:'';position:absolute;left:var(--x,50%);top:100%;width:1px;height:var(--l,0);background:#fff;opacity:.75}#tags button.dn::after{top:auto;bottom:100%}
-#tags button.on{background:var(--gold);color:#0b0f1c}
-.fill{flex:1;pointer-events:none}
-.zoom{position:absolute;right:16px;top:50%;translate:0 -50%;display:grid;gap:6px}
-.zoom button{width:44px;background:#001f73;color:#fff;border-radius:50%;font-size:20px;line-height:1}.zoom button:hover{background:#fff;color:#002fa7}
-.dock{position:relative;padding:14px 24px 18px;background:var(--deep);display:grid;gap:12px}
-.rpm{position:relative;display:flex;flex-wrap:wrap;gap:4px 22px;padding:0 24px 12px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
-.rpm i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
-.sl{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}.sl label{display:grid;grid-template-columns:auto 1fr 48px;gap:12px;align-items:center;font-size:15px}
-.sl output{text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:3px;background:#7f9cf5}input[type=range]::-moz-range-track{height:3px;background:#7f9cf5}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:#fff}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
-.btn{display:flex;flex-wrap:wrap;gap:8px}
-.btn button{padding:0 15px;border:1px solid #7f9cf5;border-radius:3px;font-size:15px;color:#fff}
-.btn button:hover{background:#0b37a8}.btn [aria-pressed=true]{background:#fff;color:#002fa7;border-color:#fff}
-.btn .go{background:var(--gold);border-color:var(--gold);color:#0b0f1c;font-weight:500}.btn .go:hover{background:#ffcf5e}
-.btn [hidden]{display:none}.gap{flex:1}
-.side{overflow-y:auto;padding:24px 24px 28px;border-left:0}
-.side p+p,.side h3+p{margin-top:10px}.side .k{color:var(--soft);font-size:15px}
-.side dl{display:grid;grid-template-columns:auto 1fr;margin:18px 0;font-size:15px}
-.side dt,.side dd{padding:7px 0;border-top:1px solid var(--line);margin:0}.side dt{color:var(--soft);padding-right:16px}.side dd{text-align:right;font-variant-numeric:tabular-nums}
-.act{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.act button{padding:0 14px;border-radius:3px;background:#002fa7;color:#fff;font-size:15px}.act button+button{background:none;color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
-.side h4{font-size:15px;font-weight:500;margin:22px 0 4px}
-#list{list-style:none;padding:0;margin:0}#list button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border-top:1px solid var(--line);font-size:15px;padding:0}
-#list button:hover{color:var(--key)}#list i{flex:none;width:12px;height:12px;border-radius:50%}#list small{margin-left:auto;font-size:13px;color:var(--soft)}
-#list .on{font-weight:500;color:var(--key)}
-@media(max-width:980px){.lab{display:block;height:auto;max-height:none;min-height:0}.stage{height:min(92svh,860px);min-height:660px}.side{overflow:visible;padding:28px max(4vw,16px)}.top,.rpm,.dock{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}.pick{gap:2px 18px}}
-@media(max-width:600px){.sl{grid-template-columns:1fr;gap:0}.pick{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;margin-inline:-16px;padding-inline:16px}.pick button{flex:none}.stage{height:auto;min-height:0}.fill{flex:none;height:300px}.zoom{top:calc(50% - 60px);right:8px}.dock{padding-bottom:14px}.btn button{padding:0 12px}.gap{display:none}}
+.hd{position:absolute;z-index:4;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:0 26px;padding:28px var(--gut) 0}.hd a{text-decoration:none;padding:10px 0}.hd a:hover{text-decoration:underline}.hd a:first-child{margin-right:auto;letter-spacing:.02em}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}
+.fig{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.fig .fill{position:absolute;inset:110px 0 110px}
+#here{position:absolute;right:var(--gut);bottom:44px;display:flex;align-items:baseline;gap:4px 22px;color:var(--ikb);font-variant-numeric:tabular-nums;pointer-events:none}#here[hidden]{display:none}#here b{font-weight:400;font-size:20px}#here span{font-size:14px;color:var(--soft)}
+#prog{position:sticky;z-index:3;grid-column:1/-1;grid-row:1;align-self:end;bottom:0;height:1px;background:var(--line);pointer-events:none}#prog i{display:block;height:1px;background:var(--ikb);transform-origin:0 0;transform:scaleX(0)}
+.tx{grid-column:1;grid-row:1;position:relative;z-index:1;padding-left:var(--gut)}
+.ch{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:16vh}
+.ch p,.ch h2,.ch ul{max-width:25em}.ch h1{font-size:clamp(38px,4vw,60px);line-height:1.02;letter-spacing:-.035em;margin-bottom:26px}.ch h2{margin-bottom:18px}.ch p+p{margin-top:1em}
+.tall{min-height:240vh;justify-content:flex-start;padding-block:0}.tall>div{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.w{text-decoration:none;box-shadow:0 1px 0 var(--pale);transition:box-shadow .2s}.w:hover,.w:focus-visible{box-shadow:0 1px 0 var(--ikb),0 2px 0 var(--ikb)}
+.sp{display:flex;flex-wrap:wrap;gap:14px 30px;margin:26px 0 0;padding:14px 0 0;list-style:none;font-size:14px;color:var(--soft);line-height:1.4;border-top:1px solid var(--line)}.sp b{display:block;font-weight:400;font-size:20px;color:var(--ikb);font-variant-numeric:tabular-nums}
+.ch .go2{display:flex;flex-direction:column;align-items:flex-start;margin-top:22px}.go2 a{padding:9px 0}
+@media(max-width:899px){.hd{position:static;padding:14px var(--gut);gap:0 20px}.hd a:first-child{flex-basis:100%}.story{display:block}.fig{height:46vh;height:46svh;z-index:3;background:#fff;border-bottom:1px solid var(--ikb)}.fig .fill{inset:14px 0 52px}#here{left:var(--gut);right:auto;bottom:10px;gap:4px 14px}#here b{font-size:17px}#here span{font-size:13px}#prog{display:none}
+.tx{padding-right:var(--gut)}.ch{min-height:86vh;min-height:86svh;justify-content:flex-start;padding-block:30px 24vh}.ch:first-of-type{min-height:60vh}.ch p,.ch ul{max-width:none}.tall{min-height:190vh}.tall>div{top:46vh;top:46svh;min-height:0;display:block;padding-top:26px}}
 </style>
 <main>
-<section class="lab" aria-label="Engine workshop">
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100vh;height:100svh;min-height:680px;max-height:1100px;border-block:1px solid var(--ikb)}
+.stage{position:relative;display:flex;flex-direction:column;overflow:hidden;color:var(--ikb)}
+.stage canvas,.fig canvas{position:absolute;inset:0;width:100%;height:100%}#c{touch-action:pan-y;cursor:grab}#c:active{cursor:grabbing}
+.top{position:relative;padding:28px 24px 0 var(--gut);pointer-events:none}.top button{pointer-events:auto}
+.pick{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:10px}
+.pick button{text-align:left;padding:7px 0;line-height:1.35;color:var(--soft)}.pick b{display:block;font-weight:400}.pick span{font-size:13px}
+.pick button:hover{color:var(--ikb)}.pick [aria-pressed=true]{color:var(--ikb);box-shadow:inset 0 -1px 0 var(--ikb)}
+#say{margin-top:12px;font-size:15px;color:var(--soft);min-height:1.5em;max-width:44ch}
+#tags button{position:absolute;left:0;top:0;min-height:20px;padding:0 3px;font-size:13px;line-height:20px;white-space:nowrap;background:#fff;color:var(--ikb);will-change:transform}
+#tags button::after{content:'';position:absolute;left:var(--x,50%);top:100%;width:1px;height:var(--l,0);background:var(--ikb);opacity:.45}#tags button.dn::after{top:auto;bottom:100%}
+#tags button.on,#tags button:hover{text-decoration:underline;text-underline-offset:3px}
+.fill{flex:1;pointer-events:none}
+.zoom{position:absolute;right:12px;top:50%;translate:0 -50%;display:grid}
+.zoom button{width:44px;font-size:20px;font-weight:300;line-height:1}.zoom button:hover{color:var(--soft)}
+.rpm{position:relative;display:flex;flex-wrap:wrap;gap:4px 24px;padding:0 24px 14px var(--gut);font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;pointer-events:none}
+.rpm i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.dock{position:relative;padding:8px 24px 14px var(--gut);border-top:1px solid var(--line);background:#fff}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.sl label{display:grid;grid-template-columns:auto 1fr 44px;gap:14px;align-items:center;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--ikb)}input[type=range]::-moz-range-track{height:1px;background:var(--ikb)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--ikb)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--ikb)}
+.btn{display:flex;flex-wrap:wrap;gap:0 24px}
+.btn button,.act button{padding:0;font-size:15px;color:var(--soft)}.btn button:hover,.act button:hover{color:var(--ikb)}
+.btn [aria-pressed=true]{color:var(--ikb);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}.btn button:not([aria-pressed]),.act button{color:var(--ikb)}
+.btn button:not([aria-pressed]):hover,.act button:hover{text-decoration:underline;text-underline-offset:.3em}
+.btn [hidden]{display:none}.gap{flex:1}
+.side{overflow-y:auto;padding:36px 28px 28px;border-left:1px solid var(--line);font-size:15px}
+.side p+p,.side h3+p{margin-top:12px}.side .k{color:var(--soft)}
+.side dl{display:grid;grid-template-columns:auto 1fr;margin:20px 0;font-size:14px}
+.side dt,.side dd{padding:7px 0;border-top:1px solid var(--line);margin:0}.side dt{color:var(--soft);padding-right:16px}.side dd{text-align:right;font-variant-numeric:tabular-nums}
+.act{display:flex;flex-wrap:wrap;gap:0 24px;margin:12px 0}
+.side h4{font-size:14px;font-weight:400;color:var(--soft);margin:24px 0 6px}
+#list{list-style:none;padding:0;margin:0}#list button{width:100%;min-height:36px;display:flex;gap:12px;align-items:center;text-align:left;border-top:1px solid var(--line);font-size:14px;padding:0}
+#list button:hover,#list .on{color:var(--ikb)}#list i{flex:none;width:8px;height:8px;border-radius:50%}#list small{margin-left:auto;font-size:13px;color:var(--soft)}
+@media(max-width:980px){.lab{display:block;height:auto;max-height:none;min-height:0}.stage{height:min(92svh,860px);min-height:660px}.side{overflow:visible;border:0;border-top:1px solid var(--line);padding:28px var(--gut)}.side #list button{min-height:44px}.top,.rpm,.dock{padding-right:var(--gut)}}
+@media(max-width:600px){.sl{grid-template-columns:1fr}.pick{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut)}.pick button{flex:none}.stage{height:auto;min-height:0}.fill{flex:none;height:300px}.zoom{top:calc(50% - 60px);right:4px}.gap{display:none}}
+</style>
+<header class="hd"><a href="../">GEORGIATODDBARRETT</a><a href="#workshop">Workshop</a><a href="#spot">Which engine is on my plane?</a><a href="../wake-turbulence/">Wake turbulence</a></header>
+<div class="story">
+ <div class="fig" id="fig"><canvas class="ghost" aria-hidden="true"></canvas><div class="slot"></div><div class="fill"></div><div id="here" hidden></div></div>
+ <div id="prog" aria-hidden="true"><i></i></div>
+ <div class="tx">
+  <section class="ch" id="part-whole" data-v="whole"><h1>Anatomy of an engine</h1>
+   <p>A jet engine is one long passage for air. The air is squeezed, set alight and let go, and on its way out it turns the wheels that did the squeezing.</p>
+   <p>This one is a CFM56-7B, from the wing of a Boeing 737. Scroll to take it apart.</p></section>
+
+  <section class="ch tall" id="part-apart" data-v="apart"><div><h2>Eleven pieces on one line</h2>
+   <p>At the front is the <a class="w" data-p="fan" href="#part-fan">fan</a>, turning inside its <a class="w" data-p="fancase" href="#part-divide">case</a>. Behind it sit two compressors, <a class="w" data-p="lpc" href="#part-hpc">low pressure</a> and then <a class="w" data-p="hpc" href="#part-hpc">high pressure</a>. Next comes the <a class="w" data-p="burner" href="#part-burner">combustor</a>, then two turbines, <a class="w" data-p="hpt" href="#part-hpt">high</a> and <a class="w" data-p="lpt" href="#part-lpt">low</a>, and the <a class="w" data-p="exhaust" href="#part-exhaust">exhaust</a>.</p>
+   <p>One <a class="w" data-p="shaft" href="#part-shaft">shaft</a> runs through the middle of it all. The <a class="w" data-p="cowl" href="#part-cowl">nacelle</a> wraps the outside, and a <a class="w" data-p="gearbox" href="#part-gearbox">gearbox</a> hangs underneath.</p>
+   <p>Each piece hands the next one the same air in a different state. The rest of this page follows that air.</p></div></section>
+
+  <section class="ch" id="part-cowl" data-v="cowl"><h2>The nacelle</h2>
+   <p>The pod is the only part most passengers ever see. Its rounded lip feeds the fan even air at any angle, and its inner wall is one side of the duct that carries most of the air to the back.</p>
+   <p>It is two skins with a gap between them. Pipes, wiring and accessories live in the gap.</p></section>
+
+  <section class="ch" id="part-fan" data-v="fan"><h2>The fan does most of the pushing</h2>
+   <p>Most of the thrust on an engine like this comes from the fan, not from the fire. It is a propeller with a wall around it.</p>
+   <p>Each blade twists from root to tip. The tip covers far more ground on every turn, so it has to meet the air at a flatter angle. The painted spiral is there so that people on the ground can see that it is turning.</p>
+   <ul class="sp"><li><b>24</b>blades</li><li><b>1.55 m</b>across</li><li><b>5,382</b>rpm at most</li></ul></section>
+
+  <section class="ch" id="part-divide" data-v="divide" data-also="fancase"><h2>The air divides</h2>
+   <p>Just behind the fan is a sharp ring called the splitter. Air outside it goes round the engine and straight out of the back. Air inside it goes on into the core.</p>
+   <p>About five parts go round for each part that goes through. The outer stream is the push. The inner stream pays for it.</p>
+   <ul class="sp"><li><b>5.1 to 1</b>bypass ratio</li></ul></section>
+
+  <section class="ch" id="part-hpc" data-v="hpc" data-also="lpc"><h2>Compress</h2>
+   <p>Three small stages on the fan’s own shaft give the core air a first squeeze. Then it meets this: nine more stages, turning up to 250 times a second.</p>
+   <p>Spinning rows speed the air up. The still rows between them slow it down again, and the lost speed becomes pressure. The blades shrink towards the back because the same air now takes up less room.</p>
+   <p>Squeezing alone makes it hot. No fuel has been added yet.</p>
+   <ul class="sp"><li><b>9</b>stages</li><li><b>15,183</b>rpm at most</li><li><b>32.7 to 1</b>overall pressure ratio</li></ul></section>
+
+  <section class="ch" id="part-burner" data-v="burner"><h2>Burn</h2>
+   <p>Fuel sprays in, mixes and burns without pause. Pressure stays almost level while temperature leaps, so the gas takes up more room and has to leave faster than it came in.</p>
+   <p>The flame is hotter than the melting point of the metal around it. What saves the walls is a film of cooler air, bled in through the small holes you can see in the liner.</p></section>
+
+  <section class="ch" id="part-hpt" data-v="hpt"><h2>The hardest job in the engine</h2>
+   <p>One disc of short, stubby blades takes the gas straight from the flame. The blades are hollow, and air from the compressor runs through them to keep them alive.</p>
+   <p>Everything this wheel collects goes to one place. The tube running forward from it drives the compressor you have just seen.</p>
+   <ul class="sp"><li><b>1</b>stage</li><li><b>15,183</b>rpm at most</li></ul></section>
+
+  <section class="ch" id="part-lpt" data-v="lpt"><h2>What is left turns the fan</h2>
+   <p>The gas has lost most of its push by now, so it takes four wide stages to collect the rest. The blades grow towards the back as the gas spreads out.</p>
+   <p>A ring joins the blade tips on each stage. It stops gas leaking round the ends and keeps the blades from shaking.</p>
+   <ul class="sp"><li><b>4</b>stages</li><li><b>5,382</b>rpm at most</li></ul></section>
+
+  <section class="ch" id="part-shaft" data-v="shaft"><h2>One shaft inside another</h2>
+   <p>The last wheel in the engine drives the first. Everything silver here turns together, joined by a long hollow tube. Everything blue turns together too, faster, on a second tube that the first one passes through.</p>
+   <p>It is also a compromise. The fan would like to go slower and the small compressor beside it would like to go faster, but they share a shaft. Two of the engines in the workshop below exist to solve that.</p></section>
+
+  <section class="ch" id="part-gearbox" data-v="gearbox"><h2>The gearbox underneath</h2>
+   <p>A thin rod takes a little power from the high-pressure shaft down to this row of machinery. It runs the fuel pump, the oil pumps, the hydraulic pump and the generator that keeps the cabin lit.</p>
+   <p>Starting the engine uses the same route in reverse.</p></section>
+
+  <section class="ch" id="part-exhaust" data-v="exhaust"><h2>Let go</h2>
+   <p>The exhaust narrows, so the leftover gas speeds up and straightens on its way out. The cone in the middle keeps the flow from breaking up behind the last disc.</p>
+   <p>Then it is air again, warmer and in more of a hurry.</p></section>
+
+  <section class="ch" id="part-end" data-v="end"><h2>All of it at once</h2>
+   <p>None of these steps happens in turn. While one breath of air is being squeezed, the one ahead of it is burning and the one ahead of that is turning the fan that pulls in the next.</p>
+   <p>Below are this engine and four others to spin, cut open, take apart and put back together.</p>
+   <div class="go2"><a href="#workshop">Go to the workshop</a><a href="#spot">Find the engine on your flight</a></div></section>
+ </div>
+</div>
+
+<section class="lab" id="workshop" aria-label="Engine workshop">
   <div class="stage" id="stage">
-    <canvas id="c" aria-label="3D engine. Drag to turn, click a part to select it. Every part is also in the parts list."></canvas>
-    <div id="tags"></div>
-    <div class="top"><nav class="book" aria-label="Playbook"><a href="./" aria-current="page">Engines</a><a href="../wake-turbulence/">Wake turbulence</a></nav><h1>Jet engines playbook</h1><div class="pick" id="pick"></div><div id="say" role="status">Drag to turn it. Click any part.</div><a class="jump" href="#spot">Find the engine on your flight</a></div>
+    <canvas class="ghost" aria-hidden="true"></canvas><div class="slot"><canvas id="c" aria-label="3D engine. Drag to turn, click a part to select it. Every part is also in the parts list."></canvas><div id="tags"></div></div>
+    <div class="top"><h2>Five engines on the bench</h2><div class="pick" id="pick"></div><div id="say" role="status">Drag to turn it. Click any part.</div><a class="jump" href="#spot">Find the engine on your flight</a></div>
     <div class="fill"></div>
     <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset the view" style="font-size:14px">Fit</button></div>
     <div class="rpm" id="rpm"></div>
@@ -82,27 +162,27 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 
 <style>
 .ff{margin-top:24px}.ff label{display:block;font-size:18px;margin-bottom:8px}.ff div{display:flex;flex-wrap:wrap;gap:10px}.ff .note{margin-top:10px}
-#fq{font:400 24px/1 Georgia,serif;text-transform:uppercase;width:min(100%,260px);height:54px;padding:0 14px;border:2px solid var(--key);border-radius:3px;background:var(--bg);color:var(--ink)}#fq::placeholder{color:var(--soft);opacity:.6}
-#fgo{height:54px;padding:0 22px;border-radius:3px;background:var(--gold);color:#0b0f1c;font-weight:500}#fgo:hover{background:#ffcf5e}#fgo:disabled{opacity:.6}
-#fres:not(:empty){margin-top:28px;border-top:3px solid var(--key);padding-top:24px}#fres h3{font-size:clamp(24px,3vw,32px);margin-bottom:10px;max-width:24em}#fres p+p{margin-top:8px}#fres .k{color:var(--soft)}
+#fq{font:inherit;font-size:22px;text-transform:uppercase;width:min(100%,220px);height:48px;padding:0;border:0;border-bottom:1px solid var(--key);border-radius:0;background:var(--bg);color:var(--ink)}#fq::placeholder{color:var(--soft);opacity:.6}
+#fgo{height:48px;padding:0 4px;color:var(--key)}#fgo:hover{text-decoration:underline;text-underline-offset:.3em}#fgo:disabled{opacity:.6}
+#fres:not(:empty){margin-top:28px;border-top:1px solid var(--key);padding-top:24px}#fres h3{font-size:clamp(20px,2vw,26px);margin-bottom:10px;max-width:24em}#fres p+p{margin-top:8px}#fres .k{color:var(--soft)}
 .fr{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px 44px;align-items:start}.fr>div:only-child{grid-column:1/-1}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 36px;margin:18px 0}
-.cols dl{display:grid;grid-template-columns:auto 1fr;margin:0;align-content:start;font-size:15px}.cols dt,.cols dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}.cols dt{color:var(--soft);padding-right:14px}.cols dd{text-align:right;font-variant-numeric:tabular-nums}.cols .hd{grid-column:1/-1;border:0;color:var(--ink);font:20px Georgia,serif}
+.cols dl{display:grid;grid-template-columns:auto 1fr;margin:0;align-content:start;font-size:15px}.cols dt,.cols dd{margin:0;padding:7px 0;border-top:1px solid var(--line)}.cols dt{color:var(--soft);padding-right:14px}.cols dd{text-align:right;font-variant-numeric:tabular-nums}.cols .hd{grid-column:1/-1;border:0;color:var(--ink);font-size:18px;color:var(--key)}
 .or{margin-top:48px}@media(max-width:700px){.fr{grid-template-columns:minmax(0,1fr)}.fr .pic{max-width:300px}}
-.spot p.lead{margin:14px 0 26px;font-size:18px}
-.planes{display:flex;flex-wrap:wrap;gap:8px}.planes button{padding:0 14px;border:1px solid var(--line);border-radius:3px;font-size:15px}.planes button:hover{border-color:var(--key)}.planes [aria-pressed=true]{background:#002fa7;border-color:#002fa7;color:#fff}
-#verdict{font:23px/1.4 Georgia,serif;margin:30px 0 24px;max-width:60ch;min-height:2.8em}
+.spot p.lead{margin:12px 0 22px}
+.planes{display:flex;flex-wrap:wrap;gap:0 24px}.planes button{padding:0;color:var(--soft)}.planes button:hover{color:var(--key)}.planes [aria-pressed=true]{color:var(--key);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+#verdict{font-size:19px;line-height:1.45;color:var(--key);margin:24px 0;max-width:56ch;min-height:2.9em}
 #cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}#cands article{max-width:460px}
-.pic{background:var(--ikb);color:#fff;padding:20px 20px 12px;text-align:center;font-size:14px}.pic svg{display:block;width:100%;height:auto}.pic svg:first-child{max-width:300px;margin:auto}.pic svg:nth-child(2){max-width:250px;margin:14px auto 6px;overflow:hidden}
+.pic{color:var(--soft);padding:0 0 12px;text-align:center;font-size:14px}.pic svg{display:block;width:100%;height:auto}.pic svg:first-child{max-width:300px;margin:auto}.pic svg:nth-child(2){max-width:250px;margin:14px auto 6px;overflow:hidden}
 #cands h3{margin:18px 0 6px}
-@media(min-width:761px){#cands.one{display:block}.one article{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:44px;align-items:center;max-width:none!important}}.cnt{color:var(--soft);font-size:15px;line-height:1.4;margin-bottom:8px}.cnt b{font:400 34px/1 Georgia,serif;color:var(--ink)}
+@media(min-width:761px){#cands.one{display:block}.one article{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:44px;align-items:center;max-width:none!important}}.cnt{color:var(--soft);font-size:15px;line-height:1.4;margin-bottom:8px}.cnt b{font-weight:400;font-size:26px;color:var(--key)}
 #cands .tx button,.how button{color:var(--key);text-decoration:underline;text-underline-offset:4px;padding:0;text-align:left}
 .how{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin-top:16px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px;margin:44px 0 0;border-top:1px solid var(--line);padding-top:26px}.tips h3{margin-bottom:8px}
-.drill{background:var(--fill)}.drill .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 52px;align-items:center}
-.drill h2{margin-bottom:16px}#qask{font-size:18px}#qopts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}#qopts button,#qnext{padding:0 18px;border-radius:3px;border:1px solid var(--key);color:var(--key)}#qopts button:not(:disabled):hover{background:#002fa7;color:#fff}
-#qopts .yes{background:#002fa7;border-color:#002fa7;color:#fff}#qopts .no{border-color:#c2185b;color:light-dark(#b0124f,#ff8fb5);text-decoration:line-through}#qopts button:disabled{cursor:default}
-#qsay{min-height:4.7em}#qnext{background:var(--gold);border-color:var(--gold);color:#0b0f1c}#qscore{color:var(--soft);font-variant-numeric:tabular-nums}.qf{display:flex;gap:18px;align-items:center;min-height:44px}
-.jump{color:#fff;font-size:16px;text-underline-offset:4px;pointer-events:auto;display:inline-block;padding:8px 0}
+.drill .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 52px;align-items:center}
+.drill h2{margin-bottom:16px}#qopts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}#qopts button,#qnext{padding:0;color:var(--key)}#qopts{gap:0 28px!important}#qopts button:not(:disabled):hover,#qnext:hover{text-decoration:underline;text-underline-offset:.3em}
+#qopts button:disabled{color:var(--soft)}#qopts .yes{color:var(--key)!important;text-decoration:underline;text-underline-offset:7px}#qopts .no{text-decoration:line-through}#qopts button:disabled{cursor:default}
+#qsay{min-height:4.7em}#qscore{color:var(--soft);font-variant-numeric:tabular-nums}.qf{display:flex;gap:18px;align-items:center;min-height:44px}
+.jump{font-size:15px;text-underline-offset:4px;pointer-events:auto;display:inline-block;padding:8px 0}
 @media(max-width:760px){.drill .in{grid-template-columns:minmax(0,1fr)}.drill .pic{max-width:340px}}
 </style>
 <section class="band spot" id="spot"><div class="in">
@@ -128,7 +208,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 
 <style>
 .try{background:var(--bg)}.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 40px;margin-top:28px}
-.tries div{border-top:1px solid var(--key);padding:18px 0 24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tries p{flex:1}
+.tries div{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tries p{flex:1}
 .tries button{color:var(--key);text-decoration:underline;text-underline-offset:4px;padding:0;text-align:left}
 </style>
 <section class="band try"><div class="in"><h2>Six things to try on the engines</h2><div class="tries" id="tries"></div></div></section>
@@ -138,7 +218,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #sec text{font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink)}#sec .s{fill:var(--soft)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px;margin-top:8px}.steps p{margin-top:8px}
 .note{font-size:14px;color:var(--soft);max-width:80ch}
-.swap{display:flex;flex-wrap:wrap;gap:0 20px}.swap button{padding:0;border-bottom:3px solid transparent;color:var(--soft)}.swap [aria-pressed=true]{color:var(--ink);border-color:var(--key)}
+.swap{display:flex;flex-wrap:wrap;gap:0 20px}.swap button{padding:0;color:var(--soft)}.swap [aria-pressed=true]{color:var(--key);box-shadow:inset 0 -1px 0 var(--key)}
 </style>
 <section class="band cyc"><div class="in">
   <h2>Squeeze first, then burn, then collect</h2>
@@ -155,16 +235,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 </div></section>
 
 <style>
-.cmp{background:var(--ikb);color:#fff}.cmp .note{color:#cfdaff}
-#sizes{display:block;width:100%;height:auto;margin:26px 0 8px}#sizes text{fill:#fff;font:15px "Helvetica Neue",Helvetica,Arial,sans-serif}
+#sizes{display:block;width:100%;height:auto;margin:26px 0 8px}#sizes text{fill:var(--soft);font:15px "Helvetica Neue",Helvetica,Arial,sans-serif}
 .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin:34px 0 24px}
-.bars h3{margin-bottom:6px}.bars p{font-size:15px;color:#dbe4ff;margin-bottom:12px;min-height:4.6em}
-.bar{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;font-size:15px;padding:5px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:14px;background:#fff}.bar.hot i{background:var(--gold)}.bar span:last-child{text-align:right}
+.bars h3{margin-bottom:6px}.bars p{font-size:15px;color:var(--soft);margin-bottom:12px;min-height:4.6em}
+.bar{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;font-size:15px;padding:5px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:6px;background:var(--ikb)}.bar.hot i{background:var(--heat)}.bar span:last-child{text-align:right}
 </style>
 <section class="band cmp"><div class="in">
   <h2>Sixty years of moving more air, more slowly</h2>
   <div class="scroll"><svg id="sizes" viewBox="0 0 1200 392" style="min-width:640px" role="img" aria-label="Fan fronts of the five engines drawn to the same scale beside a person 1.75 metres tall"></svg></div>
-  <p class="note">Fan fronts at one scale. The gold disc is the share of the incoming air that goes on through the core; the rest goes round it.</p>
+  <p class="note">Fan fronts at one scale. The pale blue disc is the share of the incoming air that goes on through the core; the rest goes round it.</p>
   <div class="bars" id="bars"></div>
 </div></section>
 
@@ -197,5 +276,5 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
-<script src="engines.js"></script><script src="build.js"></script><script src="app.js"></script><script src="spot.js"></script><script src="flight.js"></script>
+<script src="engines.js"></script><script src="build.js"></script><script src="app.js"></script><script src="story.js"></script><script src="spot.js"></script><script src="flight.js"></script>
 </body></html>
